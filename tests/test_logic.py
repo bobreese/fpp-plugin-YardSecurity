@@ -169,6 +169,26 @@ class SimulationTests(unittest.TestCase):
         self.assertIsNotNone(Y.sim_position(plan, 0.1))
 
 
+class FlipTests(unittest.TestCase):
+    def test_normalize_sensors(self):
+        c = C.normalize_config({"sensors": {"yard-sensor-1": {"flipX": True}, "yard-sensor-2": {"flipX": False},
+                                            "": {"flipX": True}, "bad": "x"}})
+        self.assertEqual(c["sensors"], {"yard-sensor-1": {"flipX": True}})
+        self.assertEqual(C.normalize_config({})["sensors"], {})
+
+    def test_flip_applied_on_input(self):
+        d = Y.Daemon.__new__(Y.Daemon)  # just the state sensor_targets needs
+        import threading
+        d.lock = threading.RLock()
+        d.sim = None
+        d.sensors = {}
+        d.cfg = C.normalize_config({"sensors": {"yard-sensor-1": {"flipX": True}}})
+        d.sensor_targets("yard-sensor-1", [(-900.0, 3000.0)], True)
+        d.sensor_targets("yard-sensor-2", [(-900.0, 3000.0)], True)
+        self.assertEqual(d.sensors["yard-sensor-1"]["targets"], [(900.0, 3000.0)])
+        self.assertEqual(d.sensors["yard-sensor-2"]["targets"], [(-900.0, 3000.0)])
+
+
 class ConfigLocationTests(unittest.TestCase):
     """Settings live in config/plugin.fpp-plugin-YardSecurity.json (in FPP's
     backup); plugindata/config.json is only read when that file is missing."""

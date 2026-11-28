@@ -576,6 +576,9 @@ class Daemon:
         with self.lock:
             if self.sim and device in self.sim["sensors"]:
                 return  # the simulation owns this sensor name for now
+            if self.cfg["sensors"].get(device, {}).get("flipX"):
+                # "Swap left/right" on the page: this radar's left and right are mirrored.
+                targets = [(-x, y) for x, y in targets]
             s = self._sensor(device)
             s["online"] = True
             s["targets"] = targets

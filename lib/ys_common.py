@@ -67,6 +67,10 @@ DEFAULT_CONFIG = {
         "topicPrefix": "yardsecurity",
     },
     "areas": [],
+    # Per-sensor options, by sensor name: {"yard-sensor-1": {"flipX": true}}.
+    # flipX mirrors that radar's left and right (how it is mounted decides
+    # which side the radar calls negative).
+    "sensors": {},
 }
 
 DEFAULT_AREA = {
@@ -173,6 +177,14 @@ def normalize_config(cfg):
     if not isinstance(areas, list):
         areas = []
     cfg["areas"] = [normalize_area(a, i) for i, a in enumerate(areas[:16])]
+    sensors = cfg.get("sensors")
+    out = {}
+    if isinstance(sensors, dict):
+        for name, opts in list(sensors.items())[:32]:
+            name = str(name).strip()[:64]
+            if name and isinstance(opts, dict) and opts.get("flipX"):
+                out[name] = {"flipX": True}
+    cfg["sensors"] = out
     seen = set()
     for i, a in enumerate(cfg["areas"]):
         while a["id"] in seen:

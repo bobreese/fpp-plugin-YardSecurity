@@ -18,6 +18,9 @@ ESP32 + LD2450  ──Wi-Fi/MQTT──►  Yard-Security (FPP + this plugin)  �
 - Live radar view per sensor, with the areas drawn on it, for tuning distances while someone walks the yard.
   A Small / Medium / Large switch sets how big the views are: Small fits up to 6 per row, Large shows one big view
   per row. The choice is remembered in that browser.
+- **Swap left/right** per sensor: which side a radar calls left depends on how it is mounted. Walk to your left in
+  front of it; if the dot moves right, turn the switch on (on that sensor's card) and press **Save settings**. Side
+  limits, the live view and the "ft left/right" text all follow it.
 - FPP commands: `Yard Security - Arm`, `- Disarm`, `- Automatic`, `- Test Area` (usable in the Scheduler and playlists).
 - Optional built-in MQTT broker (FPP's preinstalled Mosquitto, password protected) turned on from the page.
 - A first-install walkthrough with live checks, replayable from a button.
@@ -34,6 +37,8 @@ Requires FPP 10 or newer on the sensor box. The show player can be any FPP versi
 | 5V 1A USB-C power supply | A data-capable USB-C cable for flashing |
 
 Wiring, XIAO ESP32C3 (pin names as printed on the board; the radar's data pins are 3.3V, so they connect directly):
+
+![Wiring: XIAO ESP32C3 to HLK-LD2450](docs/wiring-xiao-ld2450.svg)
 
 | LD2450 | XIAO ESP32C3 |
 |---|---|

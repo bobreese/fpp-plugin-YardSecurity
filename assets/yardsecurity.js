@@ -12,7 +12,8 @@
         show: { host: '', username: 'admin' },
         arming: { mode: 'afterShow', graceMinutes: 2, startTime: '', endTime: '' },
         mqtt: { mode: 'builtin', host: '127.0.0.1', port: 1883, username: 'yardsecurity', topicPrefix: 'yardsecurity' },
-        areas: []
+        areas: [],
+        sensors: {}
     };
     var AREA_DEFAULTS = {
         id: '', name: '', enabled: true, sensor: '', minFt: 0, maxFt: 15, leftFt: 0, rightFt: 0,
@@ -313,6 +314,9 @@
                 m.onExit = a && a.onExit && typeof a.onExit === 'object' ? a.onExit : { type: 'none' };
                 return m;
             });
+            // Per-sensor options keep every sensor name, not just the defaults' keys.
+            cfg.sensors = (r.config && r.config.sensors && typeof r.config.sensors === 'object' && !Array.isArray(r.config.sensors)) ?
+                r.config.sensors : {};
             configInfo.hasMqttPassword = !!r.hasMqttPassword;
             configInfo.hasShowPassword = !!r.hasShowPassword;
             configInfo.walkthroughDone = !!r.walkthroughDone;
@@ -448,6 +452,16 @@
         return '';
     }
 
+    // "Swap left/right": whether a radar calls your left negative depends on how
+    // it is mounted. Walk to your left; if the dot goes right, turn this on.
+    function flipSwitchHtml(name, idx) {
+        var on = !!(cfg && cfg.sensors && cfg.sensors[name] && cfg.sensors[name].flipX);
+        var id = 'ys-flip-' + idx;
+        return '<div class="form-check form-switch small mt-1 mb-0">' +
+            '<input class="form-check-input" type="checkbox" role="switch" id="' + id + '" data-flip="' + esc(name) + '"' + (on ? ' checked' : '') + '>' +
+            '<label class="form-check-label" for="' + id + '">Swap left/right</label></div>';
+    }
+
     function renderSensors(st) {
         var names = Object.keys(st.sensors || {});
         var areaSensors = {};
@@ -481,6 +495,7 @@
                 sensorSvg(n, s, areas, idx) +
                 '<div class="small">' + (targets.length ? targets.map(esc).join('<br>') : '<span class="text-body-secondary">Nobody seen</span>') + '</div>' +
                 (areas.length ? '<div class="small text-body-secondary">Areas: ' + areas.map(function (a) { return esc(a.name); }).join(', ') + '</div>' : '') +
+                (s.simulated ? '' : flipSwitchHtml(n, idx)) +
                 '</div></div>';
         }).join('');
     }
@@ -668,6 +683,15 @@
             });
         });
         showSensorSize();
+
+        $('ys-sensors').addEventListener('change', function (e) {
+            var name = e.target.getAttribute('data-flip');
+            if (name === null) { return; }
+            cfg.sensors = cfg.sensors || {};
+            if (e.target.checked) { cfg.sensors[name] = { flipX: true }; } else { delete cfg.sensors[name]; }
+            setDirty(true);
+            toast('Press Save settings to swap left and right for ' + name);
+        });
 
         $('ys-sim-open').addEventListener('click', function () {
             $('ys-sim-form').classList.toggle('d-none');
