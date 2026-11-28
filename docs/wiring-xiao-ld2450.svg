@@ -62,24 +62,28 @@
   </g>
 
   <!-- wires -->
-  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M297 150 H520 V220 H665" stroke="#d1242f"/>
-    <path d="M297 190 H500 V325 H665" stroke="#1f2328"/>
-    <path d="M297 390 H560 V290 H665" stroke="#1a7f37"/>
-    <path d="M110 397 V460 H600 V255 H665" stroke="#0969da"/>
+  <!-- wire colours as on the cable supplied with the LD2450s -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- outlines so the yellow and white wires show on white -->
+    <path d="M297 190 H500 V325 H665" stroke="#57606a" stroke-width="8"/>
+    <path d="M110 397 V460 H600 V255 H665" stroke="#57606a" stroke-width="8"/>
+    <path d="M297 150 H550 V220 H665" stroke="#1f2328" stroke-width="5"/>
+    <path d="M297 190 H500 V325 H665" stroke="#f2cc0c" stroke-width="5"/>
+    <path d="M297 390 H560 V290 H665" stroke="#d1242f" stroke-width="5"/>
+    <path d="M110 397 V460 H600 V255 H665" stroke="#ffffff" stroke-width="5"/>
   </g>
   <g font-size="13" font-weight="700">
-    <text x="380" y="142" fill="#d1242f">red: 5V to 5V</text>
-    <text x="380" y="182" fill="#1f2328">black: GND to GND</text>
-    <text x="400" y="382" fill="#1a7f37">green: radar TX to D7</text>
-    <text x="300" y="452" fill="#0969da">blue: radar RX to D6</text>
+    <text x="345" y="142" fill="#1f2328">BLACK: radar 5V (+) to 5V</text>
+    <text x="345" y="182" fill="#8a6d00">YELLOW: radar GND to GND</text>
+    <text x="380" y="382" fill="#d1242f">RED: radar TX to D7</text>
+    <text x="300" y="452" fill="#57606a">WHITE: radar RX to D6</text>
   </g>
 
   <!-- notes -->
   <g font-size="14" fill="#1f2328">
     <text x="60" y="505">The data wires cross over: the radar's <tspan font-weight="700">TX</tspan> goes to the XIAO's receive pin <tspan font-weight="700">D7</tspan>, the radar's <tspan font-weight="700">RX</tspan> to the XIAO's transmit pin <tspan font-weight="700">D6</tspan>.</text>
     <text x="60" y="530">Both run at 3.3 V signal levels, so the wires connect directly. The radar needs 5 V and more than 200 mA: a 1 A USB-C charger covers both.</text>
-    <text x="60" y="555">The LD2450 socket is 1.5 mm pitch; its 2.0 mm pin header carries the same 5V / RX / TX / GND. Wire colours are a suggestion.</text>
-    <text x="60" y="580" fill="#57606a">Pin names as printed on the XIAO (D7 = GPIO20, D6 = GPIO21), matching esphome/common/board-xiao-esp32c3.yaml.</text>
+    <text x="60" y="555" fill="#cf222e" font-weight="700">Colours match the cable that came with these LD2450s: BLACK is +5V and RED is TX (not power). Other cables may differ.</text>
+    <text x="60" y="580" fill="#57606a">Socket order on the LD2450: 5V, RX, TX, GND (1.5 mm pitch). XIAO pin names as printed (D7 = GPIO20, D6 = GPIO21).</text>
   </g>
 </svg>

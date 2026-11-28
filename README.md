@@ -40,12 +40,16 @@ Wiring, XIAO ESP32C3 (pin names as printed on the board; the radar's data pins a
 
 ![Wiring: XIAO ESP32C3 to HLK-LD2450](docs/wiring-xiao-ld2450.svg)
 
-| LD2450 | XIAO ESP32C3 |
-|---|---|
-| 5V | 5V |
-| GND | GND |
-| TX | D7 (GPIO20) |
-| RX | D6 (GPIO21) |
+| LD2450 | Wire colour (supplied cable) | XIAO ESP32C3 |
+|---|---|---|
+| 5V (+) | **Black** | 5V |
+| GND | **Yellow** | GND |
+| TX | **Red** | D7 (GPIO20) |
+| RX | **White** | D6 (GPIO21) |
+
+The colours are those of the 4-wire cable supplied with the JMT HLK-LD2450 5-pack: **black is +5V and red is TX**,
+not the usual red for power. Another cable may use other colours, so if yours differs go by the LD2450's socket
+order: 5V, RX, TX, GND.
 
 An ESP32-WROOM-32 / 32U DevKit works too: radar TX to GPIO16, RX to GPIO17, 5V to VIN, and in each
 `esphome/yard-sensor-N.yaml` switch the `board:` line to `common/board-esp32dev.yaml` (the line is there, commented).
