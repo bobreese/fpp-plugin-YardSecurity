@@ -29,8 +29,8 @@ Requires FPP 10 or newer on the sensor box. The show player can be any FPP versi
 | Part | Notes |
 |---|---|
 | Seeed Studio XIAO ESP32C3 | USB-C. Plug in the small antenna that comes with it (U.FL socket) |
-| HLK-LD2450 radar | Buy with its cable |
-| Plastic weatherproof box | The radar sees through thin plastic, never metal |
+| HLK-LD2450 radar | Ideally with its cable: the socket is 4-pin, 1.5 mm pitch; the pin header is 2.0 mm pitch (not 2.54 mm) |
+| Plastic weatherproof box | The radar sees through plastic, never metal or metallic paint |
 | 5V 1A USB-C power supply | A data-capable USB-C cable for flashing |
 
 Wiring, XIAO ESP32C3 (pin names as printed on the board; the radar's data pins are 3.3V, so they connect directly):
@@ -45,8 +45,16 @@ Wiring, XIAO ESP32C3 (pin names as printed on the board; the radar's data pins a
 An ESP32-WROOM-32 / 32U DevKit works too: radar TX to GPIO16, RX to GPIO17, 5V to VIN, and in each
 `esphome/yard-sensor-N.yaml` switch the `board:` line to `common/board-esp32dev.yaml` (the line is there, commented).
 
-Mount about 3-5 ft high, facing level across the area, with the radar board upright. Point sensors away from
-each other so their fans overlap as little as possible (they all use 24 GHz).
+Mounting, from Hi-Link's LD2450 manual:
+
+- 1.5-2 m (about 5-6.5 ft) high, the board upright (antenna patches at the top), facing straight out across the
+  area. Reliable tracking reaches about 6 m (20 ft).
+- Mount it firmly: a sensor that moves in the wind sees false movement. It also senses a little behind itself, so
+  keep moving things behind it away, or put a small metal plate behind (never in front of) the board.
+- Keep swaying branches, inflatables and flags out of its view, and never aim two radars at each other (all are
+  24 GHz).
+- Enclosure front: plain plastic, either thin (1 mm or less) or about 3.9 mm thick ABS, ideally with about
+  12 mm between the radar and the cover.
 
 ## Setup
 
