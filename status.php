@@ -233,7 +233,10 @@
         <div class="card-body">
             <p class="small text-body-secondary mb-2">Kept in memory only and cleared when FPP restarts.</p>
             <div class="table-responsive">
-                <table class="table table-sm mb-0"><tbody id="ys-events"><tr><td class="text-body-secondary">Nothing yet.</td></tr></tbody></table>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th scope="col">Time</th><th scope="col">Area</th><th scope="col">Sensor</th><th scope="col">Event</th><th scope="col">Details</th></tr></thead>
+                    <tbody id="ys-events"><tr><td colspan="5" class="text-body-secondary">Nothing yet.</td></tr></tbody>
+                </table>
             </div>
         </div>
     </div>

@@ -13,6 +13,16 @@
 esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
+  # Say which sensor this is at the end of start-up, so a log shows at once
+  # which board is plugged in (the MAC never changes: a good label).
+  on_boot:
+    - priority: -100
+      then:
+        - logger.log:
+            tag: yardsecurity
+            level: INFO
+            format: "This is %s (%s), MAC %s"
+            args: ['"${friendly_name}"', '"${device_name}"', 'get_mac_address_pretty().c_str()']
 
 logger:
   level: INFO
@@ -37,12 +47,19 @@ web_server:
   port: 80
 
 mqtt:
+  id: mqtt_client
   broker: !secret mqtt_broker
   port: 1883
   username: !secret mqtt_username
   password: !secret mqtt_password
   discovery: false
   topic_prefix: ${topic_prefix}/${device_name}
+  on_connect:
+    - logger.log:
+        tag: yardsecurity
+        level: INFO
+        format: "%s (%s) connected to the MQTT broker"
+        args: ['"${friendly_name}"', '"${device_name}"']
 
 uart:
   id: radar_uart
@@ -85,6 +102,20 @@ switch:
       name: "Radar Bluetooth"
 
 interval:
+  # Once a minute: which sensor this is and how its radar is doing, so a log
+  # opened at any time names the board.
+  - interval: 60s
+    then:
+      - logger.log:
+          tag: yardsecurity
+          level: INFO
+          format: "%s (%s): radar %s, %d people seen, MQTT %s"
+          args:
+            - '"${friendly_name}"'
+            - '"${device_name}"'
+            - '(id(last_frame_ms) != 0 && (millis() - id(last_frame_ms)) < 2000) ? "OK" : "NOT ANSWERING (check D6/D7 wiring)"'
+            - '(int) (!std::isnan(id(t1_y).state)) + (int) (!std::isnan(id(t2_y).state)) + (int) (!std::isnan(id(t3_y).state))'
+            - 'id(mqtt_client).is_connected() ? "connected" : "not connected"'
   - interval: 250ms
     then:
       - if:

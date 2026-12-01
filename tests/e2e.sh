@@ -56,5 +56,7 @@ grep -q '"Trigger Command Preset" \["Driveway Off"\]' "$WORK/commands.log" || { 
 grep -q '"Overlay Model Fill" \["Gate", "Enabled", "#FFFFFF"\]' "$WORK/commands.log" || { echo "FAIL: no Gate fill"; fail=1; }
 grep -q '"Overlay Model State" \["Gate", "Disabled"\]' "$WORK/commands.log" || { echo "FAIL: no Gate off"; fail=1; }
 grep -q '"armed": true' "$WORK/status.json" || { echo "FAIL: not armed"; fail=1; }
+grep -q '"sensor": "yard-sensor-1"' "$WORK/status.json" || { echo "FAIL: events do not name the sensor"; fail=1; }
+grep -q 'Driveway (yard-sensor-1): someone entered' "$LOGDIR/plugin-fpp-plugin-YardSecurity.log" || { echo "FAIL: debug log does not name the sensor"; fail=1; }
 [ $fail = 0 ] && echo "E2E PASS"
 exit $fail

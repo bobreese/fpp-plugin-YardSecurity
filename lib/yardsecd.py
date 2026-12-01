@@ -208,6 +208,11 @@ def build_command(action):
 # Talking to the show player
 # --------------------------------------------------------------------------
 
+def _by(sensor):
+    """' (yard-sensor-1)' for log lines, or '' when no sensor is involved."""
+    return " (%s)" % sensor if sensor else ""
+
+
 def _show_request(host, path, auth, data=None, timeout=4.0):
     if "://" not in host:
         host = "http://" + host
@@ -246,19 +251,19 @@ class ShowLink:
         user = cfg["show"].get("username") or "admin"
         return base64.b64encode(("%s:%s" % (user, pw)).encode()).decode()
 
-    def send(self, label, action):
+    def send(self, label, action, sensor=""):
         cmd = build_command(action)
         if cmd is None:
             return
         try:
-            self.q.put_nowait((label, cmd[0], cmd[1]))
+            self.q.put_nowait((label, cmd[0], cmd[1], sensor))
         except queue.Full:
             log.warning("Too many commands waiting for the show player; dropped %s", label)
 
     def _sender(self):
         while not self._stop.is_set():
             try:
-                label, name, args = self.q.get(timeout=0.5)
+                label, name, args, sensor = self.q.get(timeout=0.5)
             except queue.Empty:
                 continue
             host = self.d.cfg["show"]["host"]
@@ -269,14 +274,14 @@ class ShowLink:
             body = json.dumps(args).encode()
             try:
                 status, _ = _show_request(host, path, self._auth(), data=body)
-                log.debug("%s: sent '%s' %s to %s (HTTP %d)", label, name, args, host, status)
-                self.d.add_event("sent", label, "%s %s" % (name, json.dumps(args)))
+                log.debug("%s%s: sent '%s' %s to %s (HTTP %d)", label, _by(sensor), name, args, host, status)
+                self.d.add_event("sent", label, "%s %s" % (name, json.dumps(args)), sensor)
             except urllib.error.HTTPError as e:
-                log.error("%s: show player refused '%s': HTTP %d", label, name, e.code)
-                self.d.add_event("error", label, "HTTP %d for %s" % (e.code, name))
+                log.error("%s%s: show player refused '%s': HTTP %d", label, _by(sensor), name, e.code)
+                self.d.add_event("error", label, "HTTP %d for %s" % (e.code, name), sensor)
             except (OSError, ValueError) as e:
-                log.error("%s: could not reach show player %s: %s", label, host, e)
-                self.d.add_event("error", label, "could not reach %s" % host)
+                log.error("%s%s: could not reach show player %s: %s", label, _by(sensor), host, e)
+                self.d.add_event("error", label, "could not reach %s" % host, sensor)
 
     def _poller(self):
         while not self._stop.is_set():
@@ -597,9 +602,10 @@ class Daemon:
 
     # ---- events -------------------------------------------------------------
 
-    def add_event(self, kind, area, detail=""):
+    def add_event(self, kind, area, detail="", sensor=""):
         with self.lock:
-            self.events.appendleft({"t": time.time(), "kind": kind, "area": area, "detail": detail})
+            self.events.appendleft({"t": time.time(), "kind": kind, "area": area, "detail": detail,
+                                    "sensor": sensor})
 
     # ---- main loop ------------------------------------------------------------
 
@@ -633,18 +639,19 @@ class Daemon:
                     present = bool(targets) and any(target_in_area(area, x, y) for x, y in targets)
                 events, actions = tr.update(area, now, present, armed and area["enabled"])
                 for e in events:
-                    log.debug("%s: %s", area["name"], "someone entered" if e == "occupied" else "clear")
-                    self.add_event(e, area["name"])
+                    log.debug("%s%s: %s", area["name"], _by(area["sensor"]),
+                              "someone entered" if e == "occupied" else "clear")
+                    self.add_event(e, area["name"], "", area["sensor"])
                 for a in actions:
                     self.do_action(area["name"] + (" enter" if a == "enter" else " exit"),
-                                   area["onEnter"] if a == "enter" else area["onExit"])
+                                   area["onEnter"] if a == "enter" else area["onExit"], area["sensor"])
 
-    def do_action(self, label, action):
+    def do_action(self, label, action, sensor=""):
         if self.sim and not self.sim["send"]:
             if build_command(action):
-                self.add_event("simulated", label, "not sent: simulation without commands")
+                self.add_event("simulated", label, "not sent: simulation without commands", sensor)
             return
-        self.show.send(label, action)
+        self.show.send(label, action, sensor)
 
     # ---- built-in simulation ------------------------------------------------
 
@@ -715,7 +722,7 @@ class Daemon:
                 tr = self.trackers.get(area["id"])
                 if tr and tr.fired:
                     tr.fired = False
-                    self.show.send(area["name"] + " exit", area["onExit"])
+                    self.show.send(area["name"] + " exit", area["onExit"], area["sensor"])
         deadline = time.monotonic() + 3.0
         while not self.show.q.empty() and time.monotonic() < deadline:
             time.sleep(0.1)
@@ -756,13 +763,14 @@ class Daemon:
                 return {"ok": False, "error": "No area named '%s'" % req.get("area")}
             phase = req.get("phase", "both")
             if phase in ("enter", "both"):
-                self.show.send(area["name"] + " test enter", area["onEnter"])
+                self.show.send(area["name"] + " test enter", area["onEnter"], area["sensor"])
             if phase == "both":
                 delay = max(1.0, min(area["holdSec"], 60.0))
-                threading.Timer(delay, self.show.send, args=(area["name"] + " test exit", area["onExit"])).start()
+                threading.Timer(delay, self.show.send,
+                                args=(area["name"] + " test exit", area["onExit"], area["sensor"])).start()
             elif phase == "exit":
-                self.show.send(area["name"] + " test exit", area["onExit"])
-            self.add_event("test", area["name"], phase)
+                self.show.send(area["name"] + " test exit", area["onExit"], area["sensor"])
+            self.add_event("test", area["name"], phase, area["sensor"])
             log.info("Test of %s (%s)", area["name"], phase)
             return {"ok": True}
         if cmd == "simulate":

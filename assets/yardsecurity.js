@@ -500,6 +500,13 @@
         }).join('');
     }
 
+    // "#1 yard-sensor-1": the number from the end of the name, then the name.
+    function sensorLabel(name) {
+        if (!name) { return ''; }
+        var m = /(\d+)$/.exec(name);
+        return (m ? '<b>#' + esc(m[1]) + '</b> ' : '') + esc(name);
+    }
+
     var MODE_NAMES = { afterShow: 'after the show', schedule: 'FPP Scheduler', always: 'always' };
 
     function renderStatus(st) {
@@ -536,8 +543,9 @@
         $('ys-events').innerHTML = ev.length ? ev.map(function (e) {
             var t = new Date(e.t * 1000).toLocaleTimeString();
             var what = { occupied: 'someone entered', clear: 'clear', sent: 'sent', error: 'error', armed: 'ARMED', disarmed: 'disarmed', test: 'test' }[e.kind] || e.kind;
-            return '<tr><td class="text-nowrap">' + esc(t) + '</td><td>' + esc(e.area) + '</td><td>' + esc(what) + '</td><td class="small text-body-secondary">' + esc(e.detail) + '</td></tr>';
-        }).join('') : '<tr><td class="text-body-secondary">Nothing yet.</td></tr>';
+            return '<tr><td class="text-nowrap">' + esc(t) + '</td><td>' + esc(e.area) + '</td><td class="text-nowrap">' + sensorLabel(e.sensor) +
+                '</td><td>' + esc(what) + '</td><td class="small text-body-secondary">' + esc(e.detail) + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="text-body-secondary">Nothing yet.</td></tr>';
     }
 
     var pollCount = 0;
