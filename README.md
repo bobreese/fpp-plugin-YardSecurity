@@ -40,6 +40,8 @@ Wiring, XIAO ESP32C3 (pin names as printed on the board; the radar's data pins a
 
 ![Wiring: XIAO ESP32C3 to HLK-LD2450](docs/wiring-xiao-ld2450.svg)
 
+Printable copy: [docs/wiring-xiao-ld2450.png](docs/wiring-xiao-ld2450.png) (2000 x 1200).
+
 | LD2450 | Wire colour (supplied cable) | XIAO ESP32C3 |
 |---|---|---|
 | 5V (+) | **Black** | 5V |
