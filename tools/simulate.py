@@ -24,7 +24,8 @@ import time
 try:
     import paho.mqtt.client as mqtt
 except ImportError:
-    sys.exit("Needs paho-mqtt: sudo apt-get install python3-paho-mqtt (or pip install paho-mqtt)")
+    sys.exit("Needs the Python MQTT library (paho-mqtt). On FPP it comes with the plugin; "
+             "on Debian/Ubuntu/Raspberry Pi OS: sudo apt-get install python3-paho-mqtt")
 
 MM_PER_FT = 304.8
 

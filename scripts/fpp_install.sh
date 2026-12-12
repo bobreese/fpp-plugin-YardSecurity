@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 # fpp-plugin-YardSecurity install script. Safe to run more than once.
 # python3-paho-mqtt is declared in pluginInfo.json "dependencies" and is
 # installed by FPP before this runs. Nothing here changes the network: the

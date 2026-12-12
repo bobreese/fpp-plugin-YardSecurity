@@ -14,8 +14,9 @@ case "$1" in
     --type)
         if [ "$2" = "lifecycle" ]; then
             case "$3" in
-                startup)  "${PLUGIN_DIR}/scripts/daemon.sh" start ;;
-                shutdown) "${PLUGIN_DIR}/scripts/daemon.sh" stop ;;
+                # fppd's lifecycle event names (fppd itself starting/stopping)
+                "startup")  "${PLUGIN_DIR}/scripts/daemon.sh" start ;;
+                "shutdown") "${PLUGIN_DIR}/scripts/daemon.sh" stop ;;
             esac
         fi
         ;;

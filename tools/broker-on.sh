@@ -47,7 +47,11 @@ if [ ! -f "${FPPDIR}/scripts/common" ]; then
     echo "This is not an FPP device (${FPPDIR}/scripts/common is missing)."
     exit 1
 fi
+# FPP's common script reads variables that are normally unset, which `set -u`
+# would treat as a fatal error: relax it just while loading common.
+set +u
 . "${FPPDIR}/scripts/common"
+set -u
 export MEDIADIR LOGDIR
 # Works from the plugin's tools/ folder or from a copy anywhere else, such as
 # FPP's scripts folder: the plugin itself is always in the plugins folder.

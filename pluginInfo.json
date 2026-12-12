@@ -6,6 +6,7 @@
 	"homeURL": "https://github.com/bobreese/fpp-plugin-YardSecurity",
 	"srcURL": "https://github.com/bobreese/fpp-plugin-YardSecurity.git",
 	"bugURL": "https://github.com/bobreese/fpp-plugin-YardSecurity/issues",
+	"iconURL": "https://raw.githubusercontent.com/bobreese/fpp-plugin-YardSecurity/main/icon.png",
 	"allowUpdates": 1,
 	"releaseNotesStyle": "gitHistory",
 	"privacy": {
