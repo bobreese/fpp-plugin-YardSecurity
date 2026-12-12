@@ -91,8 +91,13 @@ The install also adds the MQTT library the plugin needs (`python3-paho-mqtt`).
 **Updating:** Plugin Manager → **Check for updates**, then **Update** on Yard Security. Reload the Yard Security
 page afterwards (Ctrl+F5 if it still looks old). Settings, passwords and the broker are kept.
 
-**Uninstalling** turns the built-in broker off and **deletes the plugin's settings and passwords**. Make an FPP
-settings backup first if you may reinstall (it includes the areas and settings, not the passwords).
+**Uninstalling** removes everything the plugin added: it stops the plugin, turns the built-in broker off (and
+puts Mosquitto back as it was), removes the broker's files under `/etc/mosquitto`, and **deletes the plugin's
+settings, passwords and log**. Make an FPP settings backup first if you may reinstall (it includes the areas and
+settings, not the passwords). A **Reinstall** keeps all of it. What stays, because you made it yourself: the
+`FPPD_STARTED` Command Preset and `YardSecurity-BrokerOn.sh` in the Scripts folder (it does nothing once the
+plugin is gone), any Scheduler entries using the Yard Security commands, the presets on the show player, and the
+ESP32s. FPP removes the MQTT library itself when no other plugin needs it.
 
 ### ESPHome on Windows (to flash the sensors)
 Only needed on the computer you flash the ESP32s from; the sensors and the Pi do not need it.

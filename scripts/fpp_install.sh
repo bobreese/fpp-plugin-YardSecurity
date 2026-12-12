@@ -5,6 +5,8 @@ set -e
 # installed by FPP before this runs. Nothing here changes the network: the
 # built-in MQTT broker is only turned on from the plugin page.
 
+: "${FPPDIR:=/opt/fpp}"
+export FPPDIR
 . "${FPPDIR}/scripts/common"
 PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DATA_DIR="${MEDIADIR}/plugindata/fpp-plugin-YardSecurity"

@@ -1,6 +1,12 @@
 #!/bin/bash
 # fpp-plugin-YardSecurity uninstall script. Safe to run more than once.
-. "${FPPDIR}/scripts/common"
+# FPP before 10.4 runs this through sudo without FPPDIR set, so fall back to
+# FPP's standard locations rather than leave files behind.
+: "${FPPDIR:=/opt/fpp}"
+export FPPDIR
+[ -f "${FPPDIR}/scripts/common" ] && . "${FPPDIR}/scripts/common"
+: "${MEDIADIR:=/home/fpp/media}"
+: "${LOGDIR:=${MEDIADIR}/logs}"
 PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Stop the daemon (it turns off any area it lit on the way out).
@@ -19,5 +25,7 @@ fi
 if [ "${FPP_PLUGIN_REINSTALL:-0}" != "1" ]; then
     rm -rf "${MEDIADIR}/plugindata/fpp-plugin-YardSecurity"
     rm -f "${MEDIADIR}/config/plugin.fpp-plugin-YardSecurity.json"
+    # The plugin's own log, including FPP's rotated copies.
+    rm -f "${LOGDIR}"/plugin-fpp-plugin-YardSecurity.log*
 fi
 exit 0
