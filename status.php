@@ -103,7 +103,7 @@
         <div class="card-body">
             <p class="small text-body-secondary">
                 An area lights up when someone comes within its trigger distance of its sensor. The easiest action is a
-                <b>Command Preset</b> made on the show player (Content Setup &rarr; Command Presets), for example
+                <b>Command Preset</b> made on the show player (Status/Control &rarr; Command Presets), for example
                 "Driveway On" and "Driveway Off".
             </p>
             <div id="ys-presets-note" class="small mb-2"></div>

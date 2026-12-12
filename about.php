@@ -16,7 +16,7 @@
             <h3 class="h6">Setup, in order</h3>
             <ol>
                 <li>On the <b>show player</b>, make a Command Preset for each area turning on and one turning off
-                    (Content Setup &rarr; Command Presets), e.g. with <i>Overlay Model Fill</i> and <i>Overlay Model State</i>.</li>
+                    (Status/Control &rarr; Command Presets), e.g. with <i>Overlay Model Fill</i> and <i>Overlay Model State</i>.</li>
                 <li>On this page's <b>Settings</b>: enter the show player's address, pick an MQTT password (<b>New</b>), and
                     press <b>Save settings</b>.</li>
                 <li>Press <b>Turn on</b> for the built-in broker (or choose your own broker).</li>
@@ -45,6 +45,14 @@
             <p>Radar readings are used as they arrive and are not stored. The recent-activity list is kept in memory only.
             With debug logging on, the plugin log records when each area is entered. Nothing is sent anywhere except the
             commands to the show player you set.</p>
+
+            <h3 class="h6">Uninstalling</h3>
+            <p>Uninstall from <i>Content Setup &rarr; Plugin Manager</i>. It removes the plugin, turns off the built-in
+            broker (putting Mosquitto back the way it was) and <b>deletes the settings, saved passwords and the plugin
+            log</b>. Make an FPP settings backup first if you may reinstall (it keeps the areas, not the passwords).
+            <i>Reinstall</i> keeps everything. Left in place, because you made them: the <i>FPPD_STARTED</i> preset and
+            <i>YardSecurity-BrokerOn.sh</i> script, Scheduler entries using the Yard Security commands, and the presets on
+            the show player.</p>
         </div>
     </div>
 

@@ -75,7 +75,7 @@ You install two things: this plugin on the Yard-Security FPP, and ESPHome on a c
 Yard Security is not in FPP's built-in plugin list yet, so it is installed from its GitHub link. FPP only accepts
 a pasted link when the user interface level is **Developer**.
 
-1. **Content Setup → FPP Settings → UI** tab: set **User Interface Level** to **Developer**. (The "Change to
+1. **Status/Control → FPP Settings → UI** tab: set **User Interface Level** to **Developer**. (The "Change to
    Advanced UI" button only goes up to Advanced, which is not enough.)
 2. **Content Setup → Plugin Manager**: paste either link into the box at the top:
    - `https://github.com/bobreese/fpp-plugin-YardSecurity`
@@ -88,16 +88,33 @@ a pasted link when the user interface level is **Developer**.
 
 The install also adds the MQTT library the plugin needs (`python3-paho-mqtt`).
 
-**Updating:** Plugin Manager → **Check for updates**, then **Update** on Yard Security. Reload the Yard Security
-page afterwards (Ctrl+F5 if it still looks old). Settings, passwords and the broker are kept.
+### Updating
+Plugin Manager → **Check for updates**, then **Update** on Yard Security. Reload the Yard Security page
+afterwards (Ctrl+F5 if it still looks old). Settings, passwords and the broker are kept.
 
-**Uninstalling** removes everything the plugin added: it stops the plugin, turns the built-in broker off (and
-puts Mosquitto back as it was), removes the broker's files under `/etc/mosquitto`, and **deletes the plugin's
-settings, passwords and log**. Make an FPP settings backup first if you may reinstall (it includes the areas and
-settings, not the passwords). A **Reinstall** keeps all of it. What stays, because you made it yourself: the
-`FPPD_STARTED` Command Preset and `YardSecurity-BrokerOn.sh` in the Scripts folder (it does nothing once the
-plugin is gone), any Scheduler entries using the Yard Security commands, the presets on the show player, and the
-ESP32s. FPP removes the MQTT library itself when no other plugin needs it.
+### Uninstalling
+1. If you may install it again later, make an FPP settings backup first (**Status/Control → FPP Backup**). It
+   includes the areas and settings, not the passwords.
+2. **Content Setup → Plugin Manager**, find Yard Security under the installed plugins, and press **Uninstall**.
+   Confirm when FPP asks.
+
+**What it removes:**
+- the plugin and its background service (any area it lit is turned off first);
+- the built-in MQTT broker: its config and password files under `/etc/mosquitto`, and Mosquitto is put back the
+  way it was (switched off again if the plugin turned it on);
+- the plugin's settings, its saved passwords, the walkthrough state, and the plugin log with its rotated copies.
+
+FPP removes the MQTT library (`python3-paho-mqtt`) itself once no other plugin needs it.
+
+**What stays, because you made it yourself** (delete them by hand if you like):
+- the `FPPD_STARTED` Command Preset and `YardSecurity-BrokerOn.sh` in **File Manager → Scripts** (the script does
+  nothing once the plugin is gone);
+- Scheduler entries or playlist items that use the Yard Security commands;
+- the On/Off presets on the show player;
+- the ESP32 sensors, which keep trying to reach the broker until you unplug them.
+
+**Reinstall** (Plugin Manager's Reinstall, or the one FPP asks for after an OS upgrade) is different: it keeps
+the settings, passwords and broker.
 
 ### ESPHome on Windows (to flash the sensors)
 Only needed on the computer you flash the ESP32s from; the sensors and the Pi do not need it.
@@ -143,7 +160,7 @@ the **Walkthrough** button at the top of the page, or from **Help → Yard Secur
 same, for reference.
 
 ### 1. Show player
-Make two Command Presets per area (Content Setup → Command Presets), for example:
+Make two Command Presets per area (Status/Control → Command Presets), for example:
 
 - `Driveway On`: `Overlay Model Fill` → model `Driveway Arch`, state `Enabled`, a colour
 - `Driveway Off`: `Overlay Model State` → model `Driveway Arch`, `Disabled`
@@ -261,7 +278,7 @@ example after an FPP OS upgrade removed it), all in FPP's web pages:
 
 1. Download [`tools/YardSecurity-BrokerOn.sh`](tools/YardSecurity-BrokerOn.sh) and upload it in
    **Content Setup → File Manager → Scripts**.
-2. **Content Setup → Command Presets**: add a preset named **FPPD_STARTED** with the command **Run Script**,
+2. **Status/Control → Command Presets**: add a preset named **FPPD_STARTED** with the command **Run Script**,
    Script Name `YardSecurity-BrokerOn.sh`, no arguments. Save.
 
 The uploaded file only starts the plugin's own `tools/broker-on.sh --boot`, so plugin updates keep it current.

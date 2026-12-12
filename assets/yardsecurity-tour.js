@@ -62,7 +62,7 @@
             title: 'Step 1: Make presets on the show player',
             target: function () { return closest('#ys-show-host', '.row'); },
             body: function () {
-                return '<p>On the <b>show player</b>, not this one, open <b>Content Setup &rarr; Command Presets</b> and make two presets for each area. For example:</p>' +
+                return '<p>On the <b>show player</b>, not this one, open <b>Status/Control &rarr; Command Presets</b> and make two presets for each area. For example:</p>' +
                     '<ul class="mb-2"><li><b>Driveway On</b>: <i>Overlay Model Fill</i>, your model, <i>Enabled</i>, a colour</li>' +
                     '<li><b>Driveway Off</b>: <i>Overlay Model State</i>, your model, <i>Disabled</i></li></ul>' +
                     '<p class="mb-0">Then come back here and type the show player\'s address in <b>Address</b> (highlighted). If the show player has a UI password, enter it too.</p>';
