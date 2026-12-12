@@ -67,6 +67,68 @@ Mounting, from Hi-Link's LD2450 manual:
 - Enclosure front: plain plastic, either thin (1 mm or less) or about 3.9 mm thick ABS, ideally with about
   12 mm between the radar and the cover.
 
+## Install
+
+You install two things: this plugin on the Yard-Security FPP, and ESPHome on a computer to flash the sensors.
+
+### The plugin (on the Yard-Security FPP)
+Yard Security is not in FPP's built-in plugin list yet, so it is installed from its GitHub link. FPP only accepts
+a pasted link when the user interface level is **Developer**.
+
+1. **Content Setup → FPP Settings → UI** tab: set **User Interface Level** to **Developer**. (The "Change to
+   Advanced UI" button only goes up to Advanced, which is not enough.)
+2. **Content Setup → Plugin Manager**: paste either link into the box at the top:
+   - `https://github.com/bobreese/fpp-plugin-YardSecurity`
+   - `https://raw.githubusercontent.com/bobreese/fpp-plugin-YardSecurity/main/pluginInfo.json`
+3. Yard Security appears with a **Manual URL** badge and a note that URL installs are meant for developers; this
+   is normal for any plugin not in FPP's list. Press **Install anyway**.
+4. Restart fppd if FPP asks. The page is under **Status/Control → Yard Security**, and the setup walkthrough
+   opens there the first time.
+5. Optional: set the User Interface Level back to what it was. The plugin stays installed and keeps working.
+
+The install also adds the MQTT library the plugin needs (`python3-paho-mqtt`).
+
+**Updating:** Plugin Manager → **Check for updates**, then **Update** on Yard Security. Reload the Yard Security
+page afterwards (Ctrl+F5 if it still looks old). Settings, passwords and the broker are kept.
+
+**Uninstalling** turns the built-in broker off and **deletes the plugin's settings and passwords**. Make an FPP
+settings backup first if you may reinstall (it includes the areas and settings, not the passwords).
+
+### ESPHome on Windows (to flash the sensors)
+Only needed on the computer you flash the ESP32s from; the sensors and the Pi do not need it.
+
+1. Install **Python 3.13** from https://www.python.org/downloads/windows/. On the first screen tick
+   **Add python.exe to PATH**, then **Install Now**.
+2. In PowerShell, install ESPHome and check it:
+   ```
+   python -m pip install esphome
+   python -m esphome version
+   ```
+3. Give ESPHome's build tools a short folder. Windows limits path length, and without this the first build
+   fails with errors such as `bits/c++config.h: No such file or directory`:
+   ```
+   setx ESPHOME_ESP_IDF_PREFIX C:\idf
+   ```
+   Then **close PowerShell and open a new one** so the setting takes effect.
+4. Download this repo (**Code → Download ZIP**) and extract the whole `esphome` folder, including its `common`
+   subfolder, to a short path such as `C:\yardsec\esphome`.
+5. In that folder, copy `secrets.yaml.example` to `secrets.yaml` and fill it in (keep the quotes; see
+   [ESP32 sensors](#3-esp32-sensors-esphome) below). Never upload `secrets.yaml` anywhere; it holds your passwords.
+6. Plug in a sensor by USB-C (use a data cable, not a charge-only one), open PowerShell in that folder, and run:
+   ```
+   python -m esphome run yard-sensor-1.yaml
+   ```
+   - The first build takes 5–15 minutes and downloads about 1 GB of tools, once. Later builds take about a minute.
+   - When asked how to upload, pick the **COM** port the first time. After that, **Over The Air** works with no cable.
+   - After flashing it shows the sensor's live log, so the `PS` prompt does not come back. Look for
+     `[mqtt] Connected`, then press **Ctrl+C**. The sensor keeps running.
+   - **No COM port, or "Failed to connect":** hold the XIAO's **B** (Boot) button, tap **R** (Reset), release
+     **B**, and run the command again. Also try another USB-C cable.
+   - **`python` not recognised:** use `py` instead, or rerun the Python installer, choose **Modify**, and add
+     Python to the PATH.
+
+On macOS or Linux the steps are the same, without step 3, using `python3` in a terminal.
+
 ## Setup
 
 The first time you open **Status/Control → Yard Security**, a step-by-step **walkthrough** opens at the bottom of
@@ -85,7 +147,7 @@ Make two Command Presets per area (Content Setup → Command Presets), for examp
 
 ### 2. Yard-Security FPP
 1. Set the hostname to `Yard-Security` (FPP only allows letters, numbers and hyphens; an underscore is removed).
-2. Install this plugin (Plugin Manager → install from `https://github.com/bobreese/fpp-plugin-YardSecurity`).
+2. Install this plugin (see [Install](#install)).
 3. Open **Status/Control → Yard Security**:
    - Settings: the show player's address; MQTT password (press **New**), **Save settings**.
    - Built-in broker: **Turn on**.
@@ -97,7 +159,8 @@ default, or `common/board-esp32dev.yaml`). Needs a current ESPHome (2026.10 or n
 
 1. Copy `secrets.yaml.example` to `secrets.yaml` and fill in Wi-Fi, and the same MQTT user and password as the
    plugin page. `mqtt_broker` is the Yard-Security FPP's IP address.
-2. Plug an ESP32 into your computer by USB and run `esphome run yard-sensor-1.yaml` (later updates go over Wi-Fi).
+2. Plug an ESP32 into your computer by USB and run `python -m esphome run yard-sensor-1.yaml` (first time: see
+   [ESPHome on Windows](#esphome-on-windows-to-flash-the-sensors); later updates go over Wi-Fi).
 3. Open `http://yard-sensor-1.local` and turn **Radar Bluetooth** off.
 4. Repeat for 2 and 3.
 
