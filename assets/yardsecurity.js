@@ -494,7 +494,7 @@
                 '<div class="d-flex justify-content-between align-items-center mb-1"><b>' + esc(n) + '</b>' + state + '</div>' +
                 sensorSvg(n, s, areas, idx) +
                 '<div class="small">' + (targets.length ? targets.map(esc).join('<br>') : '<span class="text-body-secondary">Nobody seen</span>') + '</div>' +
-                (areas.length ? '<div class="small text-body-secondary">Areas: ' + areas.map(function (a) { return esc(a.name); }).join(', ') + '</div>' : '') +
+                (areas.length ? '<div class="small text-body-secondary">Areas: ' + areas.map(function (a) { return '<strong class="text-body">' + esc(a.name) + '</strong>'; }).join(', ') + '</div>' : '') +
                 (s.simulated ? '' : flipSwitchHtml(n, idx)) +
                 '</div></div>';
         }).join('');
