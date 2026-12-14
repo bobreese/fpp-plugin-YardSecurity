@@ -151,6 +151,48 @@ Only needed on the computer you flash the ESP32s from; the sensors and the Pi do
 
 On macOS or Linux the steps are the same, without step 3, using `python3` in a terminal.
 
+### Updating the sensors over Wi-Fi (Over The Air)
+After a sensor's first flash by USB, every later change can be sent over Wi-Fi, with the sensor still mounted.
+It takes about a minute per sensor.
+
+**When you need it** (the sensors only read their settings when they are flashed):
+- you changed `secrets.yaml`: a new MQTT password, broker address (for example a different Pi), Wi-Fi network;
+- the files in `esphome/` were updated in this repo;
+- you want a newer ESPHome.
+
+**Steps**, on the computer you flash from (sensor powered and on Wi-Fi):
+1. If this repo's `esphome/` files changed, download them again (**Code → Download ZIP**) and replace your
+   `common` folder and `yard-sensor-*.yaml` files. Keep your own `secrets.yaml`.
+2. Edit `secrets.yaml` if needed (keep the quotes).
+3. Open PowerShell in the `esphome` folder and run, for each sensor:
+   ```
+   python -m esphome run yard-sensor-1.yaml
+   ```
+4. When asked how to upload, pick **Over The Air (yard-sensor-1.local)**. (The "MQTT IP lookup" choice also works
+   while the sensor is connected to the broker.)
+5. It builds (about a minute), uploads, and the sensor restarts. Watch the log for `[mqtt] Connected`, then press
+   **Ctrl+C**. On the Yard Security page the sensor goes offline for a few seconds and comes back **online**.
+6. Repeat with `yard-sensor-2.yaml` and `yard-sensor-3.yaml`.
+
+**Changing the MQTT password:** press **New** on the plugin page and **Save settings** last of all, or update
+all the sensors right after it: once the broker has the new password, sensors still on the old one cannot log in
+until they are updated. Over The Air does not use MQTT, so updating them still works.
+
+**Keep `ota_password` the same.** The sensor checks the upload against the password it already has. If it was
+changed, put the old one back for the upload.
+
+**If it fails**
+- **"Error resolving IP address" / cannot find `yard-sensor-1.local`:** Windows sometimes cannot look up `.local`
+  names. Find the sensor's IP address in your router's list of devices (named `yard-sensor-1`) and run
+  `python -m esphome run yard-sensor-1.yaml --device 192.168.1.xx`.
+- **"Connecting to … failed" or timeouts:** the sensor is off, out of Wi-Fi range, or a firewall on the computer is
+  blocking it. Check that `http://yard-sensor-1.local` (or its IP) opens in a browser.
+- **"Authentication invalid":** `ota_password` differs from the one the sensor was flashed with (see above).
+- **After a Wi-Fi change it never comes back:** the Wi-Fi name or password in `secrets.yaml` was wrong. After
+  about a minute the sensor opens its own hotspot, `yard-sensor-1-setup` (password: `fallback_ap_password`).
+  Join it with a phone, enter the right Wi-Fi details on the page that opens, and fix `secrets.yaml` too. Or bring
+  the sensor in and flash it by USB (pick the **COM** port).
+
 ## Setup
 
 The first time you open **Status/Control → Yard Security**, a step-by-step **walkthrough** opens at the bottom of
