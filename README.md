@@ -47,7 +47,7 @@ machine-readable version (used by FPP's plugin listing).
 - [Notes / Assumptions and License](docs/notes-and-license.md)
 - [How Yard Security Works](docs/how-it-works.md)
 - [Features & Safe Guards](docs/features.md)
-- [Hardware, Wiring and Mounting](docs/hardware-and-wiring.md)
+- [Hardware, Wiring and Mounting (with the wiring diagram)](docs/hardware-and-wiring.md)
 - [Requirements, Install, and Uninstall](docs/requirements-install-uninstall.md)
 - [ESP32 Sensors (ESPHome): flashing, Windows setup, Over The Air updates](docs/esphome-sensors.md)
 - [Setup](docs/setup.md)
@@ -60,5 +60,3 @@ machine-readable version (used by FPP's plugin listing).
 - [Troubleshooting](docs/troubleshooting.md)
 - [Directory Layout](docs/directory-layout.md)
 - [Changelog](docs/changelog.md)
-
-![Wiring: XIAO ESP32C3 to HLK-LD2450](docs/wiring-xiao-ld2450.svg)
