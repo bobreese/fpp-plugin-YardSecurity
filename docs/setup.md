@@ -31,6 +31,26 @@ The sensors appear on the plugin page within a few seconds, with a live radar vi
 **Add area** for each sensor: name, sensor, trigger distance, and the On / Off presets. **Save settings**, then
 **Test enter** / **Test exit**. Walk the area and adjust the distance and side limits on the live view.
 
+Each area's settings:
+
+| Setting | Unit | What it does |
+|---|---|---|
+| **Trigger distance** | feet | Lights when someone is this close to the sensor (straight-line distance). |
+| **Ignore closer than** | feet | Leaves out anyone nearer than this. 0 = no limit. |
+| **Side limits (0 = full width)**, **L** and **R** | feet | How far the area reaches to the left (**L**) and right (**R**) of the line straight out from the sensor, as seen from behind it. 0 = no limit on that side, as wide as the radar sees (about ±60°). |
+| **Must be there for** | milliseconds | How long someone must stay in the area before it lights. Ignores quick blips. |
+| **Stay lit after they leave** | seconds | Hold time before the area's exit action. |
+| **Then wait before relighting** | seconds | Cooldown before the area can light again. |
+
+The distance settings take decimal feet: enter 9 ft 6 in as **9.5**, and 6 in as **0.5**. The arrows step by half a
+foot; finer values save as typed, but the radar's readings wander by a few inches, so half feet are as fine as is
+useful.
+
+**Side limits example:** Trigger distance **15**, L **4**, R **6** lights for someone within 15 ft of the sensor who
+is no more than 4 ft left or 6 ft right of its centre line. To leave out a sidewalk that VISIT lines show at
+"11.5 ft left", set **L** to about **9**. On the live view, the shaded part of the fan is the area, and the side
+limits trim its edges.
+
 ## 5. Turn it on
 Switch **Yard Security is on**, choose when it is armed ([Arming and FPP Commands](arming-and-fpp-commands.md)), and save.
 

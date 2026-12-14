@@ -145,7 +145,7 @@
             num('Trigger distance', 'maxFt', a.maxFt, '0.5', 'ft', 'Lights when someone is this close') +
             num('Ignore closer than', 'minFt', a.minFt, '0.5', 'ft', '0 = no limit') +
             '    <div class="col-12 col-md-3">' +
-            '      <label class="form-label small mb-0">Side limits (0 = full width)</label>' +
+            '      <label class="form-label small mb-0">Side limits, ft (0 = full width)</label>' +
             '      <div class="input-group input-group-sm">' +
             '        <span class="input-group-text">L</span><input class="form-control" type="number" min="0" step="0.5" data-f="leftFt" value="' + esc(a.leftFt) + '">' +
             '        <span class="input-group-text">R</span><input class="form-control" type="number" min="0" step="0.5" data-f="rightFt" value="' + esc(a.rightFt) + '">' +
