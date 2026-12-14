@@ -1,0 +1,58 @@
+# Changelog
+
+[← Back to README](../README.md)
+
+Notable changes, newest first. The plugin tracks `main` directly rather than tagging releases, so this is a
+running list.
+
+## 2026-12-14
+
+- Documentation split into `docs/` pages, with a short README, troubleshooting and issue templates
+- README: document moving the plugin to a different Pi
+- README: document updating the sensors Over The Air
+
+## 2026-12-13
+
+- Sensors (live): show each sensor's area names in bold
+
+## 2026-12-12
+
+- Document uninstalling; fix menu paths to match FPP 10.4
+- Uninstall: clean up fully on FPP 10.0-10.3, and remove the plugin log
+- README: add an Install section
+- Fix the FPP plugin-list check findings; broker-on.sh crashed on FPP
+
+## 2026-12-08
+
+- Add the wiring diagram as a PNG
+
+## 2026-12-01
+
+- Name the sensor in Recent activity, the plugin log and each sensor's log
+
+## 2026-11-28
+
+- Wiring docs: use the colours of the cable supplied with the LD2450s
+- Add a per-sensor "Swap left/right" switch; add a wiring diagram
+- README: mounting, connector and enclosure notes from the LD2450 manual
+
+## 2026-11-13
+
+- Darken each area's box in Areas so areas stand apart
+- ESPHome: support the Seeed XIAO ESP32C3 (now the default board)
+- Make the distance rings a little stronger on the Medium sensor view
+- Show the 5 ft distance rings clearly on the Small sensor view
+- Add a Small / Medium / Large size switch to Sensors (live)
+- Turn the broker on at FPP start via an FPPD_STARTED Command Preset
+- Make Show reveal the saved MQTT password
+- Add tools/broker-on.sh to turn on the broker from the command line
+- Add a Simulate button: pretend sensors for every area
+- Say why the live sensor view is empty; simulator checks its login
+- Keep settings in FPP backups; offer to restore broker after OS upgrade
+
+## 2026-11-10
+
+- Use the Yard-Security artwork as the plugin icon
+- Fix Walkthrough button doing nothing after an update
+- Add first-install walkthrough with replay button
+- Add Yard Security plugin: radar-triggered lights for FPP

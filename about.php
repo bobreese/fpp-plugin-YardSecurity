@@ -60,6 +60,8 @@
         <div class="card-header"><h2 class="h5 mb-0">About</h2></div>
         <div class="card-body">
             <p class="mb-1"><b>Yard Security</b> by bobreese</p>
+            <a href="https://github.com/bobreese/fpp-plugin-YardSecurity#documentation">Documentation</a> &middot;
+            <a href="https://github.com/bobreese/fpp-plugin-YardSecurity/blob/main/docs/troubleshooting.md">Troubleshooting</a> &middot;
             <a href="https://github.com/bobreese/fpp-plugin-YardSecurity">Git repository</a> &middot;
             <a href="https://github.com/bobreese/fpp-plugin-YardSecurity/issues">Report a bug</a>
         </div>
