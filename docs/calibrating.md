@@ -1,0 +1,83 @@
+# Calibrating with Trial Logging
+
+[← Back to README](../README.md)
+
+Trial logging writes a short, readable line for each visit, a health line for each sensor every minute, and a
+warning when something sits in one spot. A few nights of it tell you whether each area lights where and when you
+want, whether animals or reflections set it off, and whether each sensor's Wi-Fi and power hold up where it is
+mounted.
+
+## Turning it on
+
+1. Mount the sensors where they will stay, and switch **On** off for any area whose sensor is not in place yet.
+2. On the Yard Security page, open **Settings → Logging**, tick **Trial logging for 7 days** and press
+   **Save settings**. The note under it shows when it ends.
+3. Leave **Debug logging** off. Trial logging does not need it, and Debug's extra lines bury the ones you want.
+
+Trial logging switches itself off after 7 days. Turn it on again for another week whenever you move a sensor or
+change an area. Read the lines in FPP under **Help → Logs** (the `plugin-fpp-plugin-YardSecurity.log` file).
+
+## VISIT: one line per visit to an area
+
+```
+VISIT Neighbor Yard (#3 yard-sensor-3): first seen 25.2 ft, 7.4 ft left; triggered at 18.1 ft, 6.5 ft left;
+closest 13.2 ft; in area 4.1 s; lights: ON sent in 0.05 s (HTTP 200); OFF sent after the 10 s hold
+```
+
+| Part | What it tells you |
+|---|---|
+| **first seen** | Where the sensor first picked the person up. Shows how far out it really detects people at that spot. "already in view" means they never left the sensor's view since the last visit. |
+| **triggered at** | Where they were when the area lit (after **Must be there for**). Compare it with the area's **Trigger distance** and side limits. |
+| **closest** | How close they came while in the area. |
+| **in area** | How long they stayed. |
+| **lights** | What happened: `ON sent in 0.05 s (HTTP 200)`, or why nothing was sent: `not armed (…)`, `in cooldown, 12 s left`, `no enter action set`, `ON FAILED: …`. |
+| **OFF sent** | The exit command went out after the hold time. |
+| **too short to count** | Something entered the area but left before **Must be there for**, so nothing was sent. |
+
+Distances are from the sensor; left and right are as seen from behind it.
+
+## HEALTH: one line per sensor each minute
+
+```
+HEALTH #3 yard-sensor-3: online, 4.0 updates/s, longest gap 0.4 s, radar OK, MQTT reconnects 0
+```
+
+A healthy sensor shows about **4 updates/s**, a longest gap under about 1 s, **radar OK** and **0 reconnects**.
+Fewer updates, long gaps or reconnects mean weak Wi-Fi or power where it is mounted. **never heard from** means an
+area that is switched on uses a sensor that has not reported since fppd started.
+
+## GHOST: something held in one spot
+
+```
+GHOST #2 yard-sensor-2: target held at 11.2 ft, 4.0 ft right for 5 min (nobody moving?) - a fixed object or
+reflection; consider a side limit, Ignore closer than, or re-aiming
+```
+
+Logged when a target stays within about 1.5 ft of one spot for 5 minutes, then every 30 minutes while it stays, and
+once when it is gone. People rarely stand still that long, so it is usually a swaying bush, an inflatable, a flag,
+or a reflection off metal.
+
+## Reading the results
+
+| What you see | Likely cause | What to change |
+|---|---|---|
+| **first seen** often beyond 20 ft, or visits that come and go out there | The edge of the radar's reliable range | Keep **Trigger distance** at about 18 ft or less |
+| **triggered at** further out than you want | Trigger distance too far | Lower **Trigger distance** |
+| People on the public sidewalk light the area | The sidewalk is inside the area | Lower **Trigger distance** to stop short of it, or set a side limit |
+| Lights come on late | **Must be there for** too long, or the person enters at an angle | Shorten **Must be there for**, or widen the side limits |
+| Many **too short to count** visits, often at night along fences or beds | Animals (cats, squirrels) | Raise **Must be there for** to about 1000 ms; mount at 5-6.5 ft; side limits away from fences |
+| **closest** of 1-3 ft with nobody that close | Reflections near the radar | Set **Ignore closer than** to 2-3 ft |
+| Lights don't come on: **in cooldown** | Cooldown longer than the gap between visitors | Lower **Then wait before relighting** |
+| Lights don't come on: **not armed** | Arming mode | Press **Automatic** or **Arm now**, or check the schedule |
+| `ON FAILED` | The show player didn't answer or refused | Check its address and password, and that it is on |
+| The same **GHOST** spot every night | A fixed object or reflection | Use a side limit or **Ignore closer than** to leave it out, or re-aim the sensor |
+| HEALTH gaps or reconnects | Weak Wi-Fi or power | Aim the XIAO's antenna toward the house, move the access point, check the charger |
+
+A good check is to walk the area yourself while someone watches the page, or with a camera recording, then match
+the VISIT lines to what happened. Make one change at a time and give it a night.
+
+## Privacy
+
+VISIT and GHOST lines record when people were in your yard and where they stood, including passers-by on the
+sidewalk. They stay in the plugin log until FPP's log rotation removes them, or until the plugin is uninstalled.
+Only turn trial logging on while you are calibrating. See [Log Files](log-files.md).

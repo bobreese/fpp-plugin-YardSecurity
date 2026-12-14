@@ -49,8 +49,8 @@
   **Show**, uncached.
 - **The broker is password protected** and only ever turned on when you ask; **Turn off** is respected across
   restarts. After an FPP OS upgrade removes it, the page shows a banner with **Turn it back on**.
-- **No surprises in the log.** When each area is entered is only logged with Debug on; radar positions are never
-  stored. See [Log Files](log-files.md).
+- **No surprises in the log.** When each area is entered is only logged with Debug on; where people stood is only
+  logged with Trial logging on, which turns itself off after 7 days. See [Log Files](log-files.md).
 - **Clean uninstall.** Removes the broker's files and puts Mosquitto back the way it was, and deletes the
   settings, passwords and log, on every FPP 10 version. **Reinstall** keeps them.
 - **Clear status.** The page says why it is or is not armed, why the live view is empty, and when the show player

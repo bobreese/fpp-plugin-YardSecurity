@@ -29,6 +29,7 @@ moves them to the config folder automatically.
 | `api.php` | The page's API endpoints on FPP's web server |
 | `callbacks.sh`, `commands/` | Start/stop hooks and the four FPP commands |
 | `lib/yardsecd.py`, `lib/ys_common.py` | The background service and shared settings code |
+| `lib/trial.py` | Trial logging: the VISIT, HEALTH and GHOST lines |
 | `scripts/` | Install/uninstall, service control (`daemon.sh`) and broker control (`broker.sh`) |
 | `tools/` | `broker-on.sh`, `YardSecurity-BrokerOn.sh` (start-up launcher), `simulate.py` |
 | `esphome/` | ESPHome configs for the sensors |

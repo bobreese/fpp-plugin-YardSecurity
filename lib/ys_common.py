@@ -71,6 +71,9 @@ DEFAULT_CONFIG = {
     # flipX mirrors that radar's left and right (how it is mounted decides
     # which side the radar calls negative).
     "sensors": {},
+    # Trial logging (VISIT / HEALTH / GHOST lines) is on until this time,
+    # in seconds since the epoch; 0 = off. Set from the page, 7 days at a time.
+    "trialUntil": 0,
 }
 
 DEFAULT_AREA = {
@@ -185,6 +188,7 @@ def normalize_config(cfg):
             if name and isinstance(opts, dict) and opts.get("flipX"):
                 out[name] = {"flipX": True}
     cfg["sensors"] = out
+    cfg["trialUntil"] = _num(cfg.get("trialUntil"), 0, 0, 4102444800)  # up to 2100-01-01
     seen = set()
     for i, a in enumerate(cfg["areas"]):
         while a["id"] in seen:

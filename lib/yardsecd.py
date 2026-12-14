@@ -28,6 +28,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ys_common as C  # noqa: E402
+import trial as T  # noqa: E402
 
 try:
     import paho.mqtt.client as mqtt
@@ -251,24 +252,30 @@ class ShowLink:
         user = cfg["show"].get("username") or "admin"
         return base64.b64encode(("%s:%s" % (user, pw)).encode()).decode()
 
-    def send(self, label, action, sensor=""):
+    def send(self, label, action, sensor="", on_done=None):
+        """Queue a command. on_done(text), if given, is called with how it went
+        (used by trial logging's VISIT lines)."""
         cmd = build_command(action)
         if cmd is None:
             return
         try:
-            self.q.put_nowait((label, cmd[0], cmd[1], sensor))
+            self.q.put_nowait((label, cmd[0], cmd[1], sensor, on_done, time.monotonic()))
         except queue.Full:
             log.warning("Too many commands waiting for the show player; dropped %s", label)
+            if on_done:
+                on_done("ON dropped (too many commands waiting)")
 
     def _sender(self):
         while not self._stop.is_set():
             try:
-                label, name, args, sensor = self.q.get(timeout=0.5)
+                label, name, args, sensor, on_done, queued = self.q.get(timeout=0.5)
             except queue.Empty:
                 continue
+            done = on_done or (lambda text: None)
             host = self.d.cfg["show"]["host"]
             if not host:
                 log.warning("No show player is set; %s was not sent", label)
+                done("ON not sent: no show player is set")
                 continue
             path = "/api/command/" + urllib.parse.quote(name, safe="")
             body = json.dumps(args).encode()
@@ -276,12 +283,15 @@ class ShowLink:
                 status, _ = _show_request(host, path, self._auth(), data=body)
                 log.debug("%s%s: sent '%s' %s to %s (HTTP %d)", label, _by(sensor), name, args, host, status)
                 self.d.add_event("sent", label, "%s %s" % (name, json.dumps(args)), sensor)
+                done("ON sent in %.2f s (HTTP %d)" % (time.monotonic() - queued, status))
             except urllib.error.HTTPError as e:
                 log.error("%s%s: show player refused '%s': HTTP %d", label, _by(sensor), name, e.code)
                 self.d.add_event("error", label, "HTTP %d for %s" % (e.code, name), sensor)
+                done("ON FAILED: show player answered HTTP %d" % e.code)
             except (OSError, ValueError) as e:
                 log.error("%s%s: could not reach show player %s: %s", label, _by(sensor), host, e)
                 self.d.add_event("error", label, "could not reach %s" % host, sensor)
+                done("ON FAILED: could not reach %s" % host)
 
     def _poller(self):
         while not self._stop.is_set():
@@ -333,6 +343,7 @@ class MqttLink:
         self.connected = False
         self.error = ""
         self.settings = None  # (host, port, user, password, prefix) in use
+        self.connects = 0     # successful connections, for trial logging's HEALTH lines
 
     def wanted(self, cfg, secrets):
         if not cfg["enabled"]:
@@ -390,6 +401,7 @@ class MqttLink:
         code = getattr(rc, "value", rc)
         if code == 0:
             self.connected = True
+            self.connects += 1
             self.error = ""
             client.subscribe([(prefix + "/+/targets", 0), (prefix + "/+/status", 0)])
             log.info("MQTT connected; listening on %s/+/targets", prefix)
@@ -507,6 +519,12 @@ class Daemon:
         self.started = time.time()
         self.broker_lost = False
         self.sim = None  # running simulation, memory only
+        # Trial logging (VISIT / HEALTH / GHOST lines), memory only.
+        self.trial_on = False
+        self.visitbook = T.VisitBook()
+        self.health = T.Health()
+        self.ghosts = {}          # sensor -> GhostTracker
+        self.connects_reported = 0
         self.apply_log_level()
         self.show = ShowLink(self)
         self.mqtt = MqttLink(self)
@@ -533,6 +551,7 @@ class Daemon:
             self.cfg = C.load_config()
             self.secrets = C.load_secrets()
             ids = {a["id"] for a in self.cfg["areas"]}
+            self.visitbook.forget(ids)
             for gone in [k for k in self.trackers if k not in ids]:
                 t = self.trackers.pop(gone)
                 if t.fired:
@@ -588,6 +607,7 @@ class Daemon:
             s["online"] = True
             s["targets"] = targets
             s["ts"] = time.monotonic()
+            self.health.message(device, s["ts"])
             if s["radarOk"] != radar_ok:
                 log.warning("Sensor %s radar %s", device, "is back" if radar_ok else "is not answering the ESP32")
             s["radarOk"] = radar_ok
@@ -631,27 +651,94 @@ class Daemon:
                 log.info("%s: %s", "ARMED" if armed else "Disarmed", reason)
                 self.add_event("armed" if armed else "disarmed", "", reason)
             self.armed, self.arm_reason = armed, reason
+            trial = self._trial_check()
+            if trial:
+                for name, s in self.sensors.items():
+                    targets = self._fresh_targets(name, now) or []
+                    self.visitbook.sensor_update(name, now, targets)
+                    for line in self.ghosts.setdefault(name, T.GhostTracker()).update(name, now, targets):
+                        log.info(line + self._sim_tag(name))
             for area in cfg["areas"]:
                 tr = self.trackers.setdefault(area["id"], AreaTracker())
-                present = False
+                inzone = []
                 if (cfg["enabled"] or self.sim) and area["enabled"]:
-                    targets = self._fresh_targets(area["sensor"], now)
-                    present = bool(targets) and any(target_in_area(area, x, y) for x, y in targets)
-                events, actions = tr.update(area, now, present, armed and area["enabled"])
+                    targets = self._fresh_targets(area["sensor"], now) or []
+                    inzone = [(x, y) for x, y in targets if target_in_area(area, x, y)]
+                events, actions = tr.update(area, now, bool(inzone), armed and area["enabled"])
                 for e in events:
                     log.debug("%s%s: %s", area["name"], _by(area["sensor"]),
                               "someone entered" if e == "occupied" else "clear")
                     self.add_event(e, area["name"], "", area["sensor"])
+                visit = None
+                if trial:
+                    def why(area=area, tr=tr):
+                        if not (armed and area["enabled"]):
+                            return "none - not armed (%s)" % reason
+                        left = tr.cooldown_left(area, now)
+                        if left > 0:
+                            return "none - in cooldown, %d s left" % math.ceil(left)
+                        if build_command(area["onEnter"]) is None:
+                            return "none - no enter action set"
+                        return "none"
+                    line, visit = self.visitbook.step(area, now, inzone, events, actions, why)
+                    if line:
+                        log.info(line + self._sim_tag(area["sensor"]))
                 for a in actions:
+                    on_done = None
+                    if a == "enter" and visit is not None:
+                        def on_done(text, v=visit):
+                            v.lights = text
                     self.do_action(area["name"] + (" enter" if a == "enter" else " exit"),
-                                   area["onEnter"] if a == "enter" else area["onExit"], area["sensor"])
+                                   area["onEnter"] if a == "enter" else area["onExit"], area["sensor"], on_done)
 
-    def do_action(self, label, action, sensor=""):
+    def _sim_tag(self, sensor):
+        return " [simulated]" if self.sim and sensor in self.sim["sensors"] else ""
+
+    def _trial_check(self):
+        """Trial logging on? Logs when it starts and ends; clears its memory when it ends."""
+        until = self.cfg.get("trialUntil", 0) or 0
+        on = until > time.time()
+        if on != self.trial_on:
+            if on:
+                log.info("Trial logging is on until %s: VISIT, HEALTH and GHOST lines follow",
+                         time.strftime("%Y-%m-%d %H:%M", time.localtime(until)))
+                self.connects_reported = max(0, self.mqtt.connects - 1)
+            else:
+                log.info("Trial logging is off")
+                self.visitbook = T.VisitBook()
+                self.ghosts = {}
+            self.trial_on = on
+        return on
+
+    def health_report(self, now, window):
+        """HEALTH lines, once a minute while trial logging is on."""
+        with self.lock:
+            names = {n for n, s in self.sensors.items() if not s.get("simulated")}
+            names |= {a["sensor"] for a in self.cfg["areas"] if a["enabled"] and a["sensor"]}
+            if self.sim:
+                names -= set(self.sim["sensors"])
+
+            def state(n):
+                s = self.sensors.get(n)
+                if not s or s["ts"] is None:
+                    return None
+                return s["online"], s["radarOk"]
+            # The first connection is not a reconnect.
+            total = max(0, self.mqtt.connects - 1)
+            reconnects = max(0, total - self.connects_reported)
+            self.connects_reported = total
+            lines = self.health.lines(names, now, window, reconnects, state)
+        for line in lines:
+            log.info(line)
+
+    def do_action(self, label, action, sensor="", on_done=None):
         if self.sim and not self.sim["send"]:
             if build_command(action):
                 self.add_event("simulated", label, "not sent: simulation without commands", sensor)
+                if on_done:
+                    on_done("not sent (simulation without commands)")
             return
-        self.show.send(label, action, sensor)
+        self.show.send(label, action, sensor, on_done)
 
     # ---- built-in simulation ------------------------------------------------
 
@@ -698,6 +785,7 @@ class Daemon:
                  "" if self.cfg["enabled"] else "; plugin is turned off")
         last_reload = 0.0
         last_broker = 0.0
+        last_health = time.monotonic()
         while self.running:
             t = time.monotonic()
             if t - last_reload >= 2.0:
@@ -707,6 +795,13 @@ class Daemon:
             if t - last_broker >= 30.0:
                 last_broker = t
                 self.check_broker()
+            if t - last_health >= 60.0:
+                if self.trial_on:
+                    try:
+                        self.health_report(t, t - last_health)
+                    except Exception:  # noqa: BLE001 - logging must never stop the service
+                        log.exception("Error writing HEALTH lines")
+                last_health = t
             try:
                 self.tick()
             except Exception:  # noqa: BLE001 - keep the daemon alive, but say why

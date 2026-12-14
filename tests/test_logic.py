@@ -182,6 +182,8 @@ class FlipTests(unittest.TestCase):
         d.lock = threading.RLock()
         d.sim = None
         d.sensors = {}
+        import trial
+        d.health = trial.Health()
         d.cfg = C.normalize_config({"sensors": {"yard-sensor-1": {"flipX": True}}})
         d.sensor_targets("yard-sensor-1", [(-900.0, 3000.0)], True)
         d.sensor_targets("yard-sensor-2", [(-900.0, 3000.0)], True)

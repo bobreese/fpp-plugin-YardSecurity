@@ -43,3 +43,5 @@ For **FPP Scheduler** mode, add schedule entries on the Yard-Security FPP (Conte
 - Use the **Large** view while someone walks the area, and adjust **Trigger distance**, **Ignore closer than** and
   the side limits until it lights where you want.
 - Switch **On** off for any area whose sensor is not in place yet.
+- Turn on **Trial logging for 7 days** (Settings → Logging) and read the VISIT, HEALTH and GHOST lines after a few
+  nights. [Calibrating with Trial Logging](calibrating.md) explains them and what to change.

@@ -6,7 +6,8 @@ The plugin writes to one log file, `/home/fpp/media/logs/plugin-fpp-plugin-YardS
 under **Help → Logs**. FPP rotates it: once it passes 10 MB the old file is compressed, and the last 7 are kept.
 Uninstalling deletes it.
 
-Logging has two levels, set by **Debug logging** on the plugin page. Debug is off by default.
+Logging has two levels, set by **Debug logging** on the plugin page. Debug is off by default. **Trial logging**
+adds calibration lines for 7 days; see [below](#trial-logging).
 
 ## Always logged
 
@@ -29,10 +30,22 @@ Logging has two levels, set by **Debug logging** on the plugin page. Debug is of
 These lines amount to a record of when people were in your yard, which is why they are off by default. Turn Debug
 on to chase a specific problem, then off again.
 
+## Trial logging
+
+Off by default. **Settings → Logging → Trial logging for 7 days** adds, until it switches itself off:
+
+- **VISIT:** one line per visit to an area: where the person was first seen, where the area triggered, how close
+  they came, how long they stayed, and what the lights did (or why not).
+- **HEALTH:** one line per sensor each minute: updates per second, longest gap, radar state, MQTT reconnects.
+- **GHOST:** a warning when a target stays in one spot for 5 minutes.
+
+[Calibrating with Trial Logging](calibrating.md) explains each line and what to change. VISIT and GHOST lines record
+when people were in your yard and where they stood, so only turn it on while calibrating.
+
 ## Never logged
 
 - Passwords (the show player's or the MQTT one).
-- Radar positions (where people were standing).
+- Radar positions (where people were standing), except in VISIT and GHOST lines while trial logging is on.
 
 ## Recent activity
 

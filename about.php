@@ -42,8 +42,10 @@
             Disarming turns off any area that is lit. <i>Yard Security - Test Area</i> can be used in playlists too.</p>
 
             <h3 class="h6">Privacy</h3>
-            <p>Radar readings are used as they arrive and are not stored. The recent-activity list is kept in memory only.
-            With debug logging on, the plugin log records when each area is entered. Nothing is sent anywhere except the
+            <p>Radar readings are used as they arrive and are not stored, unless you turn on trial logging: then, for 7 days,
+            the plugin log records when people were seen and where they stood (see
+            <a href="https://github.com/bobreese/fpp-plugin-YardSecurity/blob/main/docs/calibrating.md" target="_blank" rel="noopener">Calibrating</a>).
+            The recent-activity list is kept in memory only. With debug logging on, the plugin log records when each area is entered. Nothing is sent anywhere except the
             commands to the show player you set.</p>
 
             <h3 class="h6">Uninstalling</h3>

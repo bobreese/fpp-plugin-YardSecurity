@@ -10,7 +10,7 @@
 	"allowUpdates": 1,
 	"releaseNotesStyle": "gitHistory",
 	"privacy": {
-		"summary": "Watches your yard with radar sensors you install and lights areas on your show player when someone walks in. Readings are not stored and nothing leaves your network.",
+		"summary": "Watches your yard with radar sensors you install and lights areas on your show player when someone walks in. Readings are only logged if you turn on trial logging. Nothing leaves your network.",
 		"sends": [
 			{
 				"to": "http://the show player you set",
@@ -19,11 +19,19 @@
 				"alwaysOn": false
 			}
 		],
-		"collects": [],
+		"collects": [
+			{
+				"what": "With trial logging on (7 days): when people were seen in your yard and where they stood",
+				"about": "passers-by",
+				"keptDays": null,
+				"canDelete": false,
+				"where": "plugin log"
+			}
+		],
 		"sensors": [
 			{
 				"type": "presence",
-				"stored": false
+				"stored": true
 			}
 		],
 		"remoteAccess": "lan",
@@ -38,7 +46,7 @@
 			}
 		],
 		"closedCode": false,
-		"other": "The plugin's API on FPP's web server (no password by default) can arm, disarm and test areas, which sends light commands to your show player. With debug logging on, the plugin log records when each area is entered. The page's Show button can display the saved sensor (MQTT) password, so it can be copied into the ESP32 settings; the show player's password is never shown."
+		"other": "The plugin's API on FPP's web server (no password by default) can arm, disarm and test areas, which sends light commands to your show player. Trial logging is off by default and turns itself off after 7 days; its lines stay in the plugin log until FPP's log rotation removes them, and uninstalling deletes the log. With debug logging on, the plugin log records when each area is entered. The page's Show button can display the saved sensor (MQTT) password, so it can be copied into the ESP32 settings; the show player's password is never shown."
 	},
 	"versions": [
 		{

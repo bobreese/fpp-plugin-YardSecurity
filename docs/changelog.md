@@ -7,6 +7,7 @@ running list.
 
 ## 2026-12-14
 
+- Trial logging for calibrating: VISIT, HEALTH and GHOST lines for 7 days, with a calibration guide
 - Documentation split into `docs/` pages, with a short README, troubleshooting and issue templates
 - README: document moving the plugin to a different Pi
 - README: document updating the sensors Over The Air

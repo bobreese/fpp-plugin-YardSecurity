@@ -9,6 +9,7 @@
     var DEFAULTS = {
         enabled: false,
         logLevel: 'info',
+        trialUntil: 0,
         show: { host: '', username: 'admin' },
         arming: { mode: 'afterShow', graceMinutes: 2, startTime: '', endTime: '' },
         mqtt: { mode: 'builtin', host: '127.0.0.1', port: 1883, username: 'yardsecurity', topicPrefix: 'yardsecurity' },
@@ -238,7 +239,17 @@
         $('ys-mqtt-user').value = cfg.mqtt.username;
         $('ys-mqtt-prefix').value = cfg.mqtt.topicPrefix;
         $('ys-debug').checked = cfg.logLevel === 'debug';
+        showTrialState();
         modeVisibility();
+    }
+
+    function showTrialState() {
+        var trialOn = cfg.trialUntil * 1000 > Date.now();
+        $('ys-trial').checked = trialOn;
+        $('ys-trial-state').textContent = trialOn ?
+            'On until ' + new Date(cfg.trialUntil * 1000).toLocaleString() + '. It records where people walked; it turns itself off then. Lines are in the plugin log (Help -> Logs).' :
+            (cfg.trialUntil ? 'Off (the last trial ended ' + new Date(cfg.trialUntil * 1000).toLocaleString() + ').' :
+                'Off. It records where people walked, so it turns itself off after 7 days.');
     }
 
     function readSettings() {
@@ -255,6 +266,12 @@
         cfg.mqtt.username = $('ys-mqtt-user').value.trim();
         cfg.mqtt.topicPrefix = $('ys-mqtt-prefix').value.trim() || 'yardsecurity';
         cfg.logLevel = $('ys-debug').checked ? 'debug' : 'info';
+        if ($('ys-trial').checked) {
+            // Keep a trial that is still running; otherwise start 7 days from now.
+            if (!(cfg.trialUntil * 1000 > Date.now())) { cfg.trialUntil = Math.floor(Date.now() / 1000) + 7 * 24 * 3600; }
+        } else {
+            cfg.trialUntil = cfg.trialUntil * 1000 > Date.now() ? Math.floor(Date.now() / 1000) : cfg.trialUntil;
+        }
         cfg.areas = readAreas();
     }
 
@@ -300,7 +317,7 @@
             setDirty(false);
             toast('Saved');
             if (r.broker) { toast(r.broker.message, r.broker.ok); refreshBroker(); }
-            loadConfig(false);
+            loadConfig(false).then(showTrialState);
         }).catch(function () { toast('Could not save', false); });
     }
 

@@ -26,9 +26,12 @@ Requires FPP 10 or newer. The show player can be any FPP version with the comman
 
 - **What it sends:** light on/off commands and show-status checks to the show player you set, nothing else.
   Nothing leaves your network.
-- **What it collects:** nothing is stored about people. Radar readings are used as they arrive and thrown away.
-  The page's Recent activity list is kept in memory only. With **Debug logging** on (off by default), the plugin
-  log records when each area is entered.
+- **What it collects:** nothing is stored about people unless you turn on **Trial logging** (off by default, for
+  calibrating). Then, for 7 days, the plugin log records when people were seen in your yard and where they stood,
+  including passers-by on the sidewalk; the lines stay until FPP's log rotation removes them, and uninstalling
+  deletes the log. Otherwise radar readings are used as they arrive and thrown away. The page's Recent activity
+  list is kept in memory only. With **Debug logging** on (off by default), the plugin log records when each area
+  is entered.
 - **What it changes:** only if you turn on the built-in broker: it enables FPP's preinstalled Mosquitto with a
   config file and password file under `/etc/mosquitto`, listening on port 1883 with a password. Turning it off or
   uninstalling removes them and puts Mosquitto back the way it was.
@@ -56,6 +59,7 @@ machine-readable version (used by FPP's plugin listing).
 - [Testing Without Hardware](docs/testing-without-hardware.md)
 - [Updates, OS Upgrades and Backups](docs/updates-upgrades-backups.md)
 - [Moving to a Different Pi](docs/moving-to-a-different-pi.md)
+- [Calibrating with Trial Logging](docs/calibrating.md)
 - [Log Files](docs/log-files.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Directory Layout](docs/directory-layout.md)
