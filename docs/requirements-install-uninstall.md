@@ -63,3 +63,9 @@ FPP removes the MQTT library (`python3-paho-mqtt`) itself once no other plugin n
 
 **Reinstall** (Plugin Manager's Reinstall, or the one FPP asks for after an OS upgrade) is different: it keeps
 the settings, passwords and broker.
+
+**FPP 10.3 and older** cannot tell the plugin whether it is being reinstalled or uninstalled, so on those versions
+the plugin always keeps its settings, passwords, log and broker files (a Reinstall then keeps everything, as it
+should). After a real uninstall there, delete them by hand: `/home/fpp/media/config/plugin.fpp-plugin-YardSecurity.json`,
+`/home/fpp/media/plugindata/fpp-plugin-YardSecurity/`, and `/etc/mosquitto/conf.d/fpp-plugin-YardSecurity.conf` with
+`/etc/mosquitto/fpp-plugin-YardSecurity.passwd`. Or upgrade FPP to 10.4 or newer first.

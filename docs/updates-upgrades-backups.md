@@ -19,4 +19,26 @@ need no changes. FPP's plugin rules do not let a plugin reopen a network port on
 Swap left/right) are in **Plugin Settings**. The two passwords are not included, as FPP's plugin rules require;
 after restoring, enter them again on the Yard Security page.
 
+## Restoring a File Copy backup (new SD card)
+
+Yard Security's files live under `/home/fpp/media`:
+
+| File | Holds |
+|---|---|
+| `config/plugin.fpp-plugin-YardSecurity.json` | Areas, arming, show player address, MQTT user, Swap left/right, trial logging |
+| `plugindata/fpp-plugin-YardSecurity/` | The passwords (`secrets.json`), walkthrough and broker state |
+
+The built-in broker's files are in `/etc/mosquitto` and are never in a backup: press **Turn on** afterwards.
+
+On **Content Setup → File Copy Backup/Restore**, tick **Plugins** to restore them; **Configuration** on its own
+skips every plugin file. **FPP 10.3 and older** restore `plugindata/` but not `config/plugin.*`, even with Plugins
+ticked. Upgrade FPP to 10.4 or newer and restore again, or copy the settings file from the backup by hand, for
+example from a backup kept on another FPP:
+
+```bash
+scp fpp@BACKUP-HOST:/home/fpp/media/backups/Yard-Security-YYYYMMDD/config/plugin.fpp-plugin-YardSecurity.json /home/fpp/media/config/
+```
+
+Then restart fppd and reload the Yard Security page.
+
 See also [Moving to a Different Pi](moving-to-a-different-pi.md).

@@ -52,7 +52,7 @@
             <p>Uninstall from <i>Content Setup &rarr; Plugin Manager</i>. It removes the plugin, turns off the built-in
             broker (putting Mosquitto back the way it was) and <b>deletes the settings, saved passwords and the plugin
             log</b>. Make an FPP settings backup first if you may reinstall (it keeps the areas, not the passwords).
-            <i>Reinstall</i> keeps everything. Left in place, because you made them: the <i>FPPD_STARTED</i> preset and
+            <i>Reinstall</i> keeps everything. On FPP 10.3 and older, uninstalling also keeps the settings (FPP cannot tell the plugin it is not a Reinstall). Left in place, because you made them: the <i>FPPD_STARTED</i> preset and
             <i>YardSecurity-BrokerOn.sh</i> script, Scheduler entries using the Yard Security commands, and the presets on
             the show player.</p>
         </div>

@@ -5,6 +5,11 @@
 Notable changes, newest first. The plugin tracks `main` directly rather than tagging releases, so this is a
 running list.
 
+## 2026-12-15
+
+- Reinstall on FPP 10.3 and older no longer deletes the settings and passwords
+- Docs: restoring a File Copy backup, including the FPP 10.3 settings-file gap
+
 ## 2026-12-14
 
 - Trial logging for calibrating: VISIT, HEALTH and GHOST lines for 7 days, with a calibration guide
