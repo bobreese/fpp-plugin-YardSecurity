@@ -12,8 +12,9 @@ default, or `common/board-esp32dev.yaml`). Needs a current ESPHome (2026.10 or n
    plugin page. `mqtt_broker` is the Yard-Security FPP's IP address.
 2. Plug an ESP32 into your computer by USB and run `python -m esphome run yard-sensor-1.yaml` (first time: see
    [ESPHome on Windows](#esphome-on-windows-to-flash-the-sensors); later updates go over Wi-Fi).
-3. Open `http://yard-sensor-1.local` and turn **Radar Bluetooth** off.
-4. Repeat for 2 and 3.
+3. Repeat for 2 and 3.
+
+The radar's Bluetooth is turned off automatically about 15 seconds after each start (see below).
 
 The sensors appear on the plugin page within a few seconds, with a live radar view.
 
@@ -111,7 +112,19 @@ repository is public and the file holds your passwords.
 
 ## Each sensor's own page
 
-`http://yard-sensor-1.local` (or the sensor's IP address) shows the radar's targets and has the **Radar
-Bluetooth** switch. Turn Bluetooth off on every sensor; it is not used. On start-up, on connecting to the broker
+`http://yard-sensor-1.local` (or the sensor's IP address) shows the radar's targets, the **Radar Bluetooth**
+switch, the live log and an **OTA Update** box.
+
+- **Login:** the page asks for a user name and password: the same as MQTT (`mqtt_username` and `mqtt_password`
+  in `secrets.yaml`, shown with **Show** on the plugin page). It uses digest login, so the password is not sent
+  in plain text. If you change the MQTT password with **New**, update `secrets.yaml` and re-flash each sensor
+  over the air; the page login changes with it.
+- **Radar Bluetooth:** off is what you want. With it on, anyone nearby with Hi-Link's phone app can watch the
+  radar and change its settings. About 15 seconds after every start (power-up, flashing, an update) each
+  sensor checks, and if Bluetooth is on it turns it off and logs `Radar Bluetooth was on: turning it off`. The
+  radar restarts for a moment when that happens, so it is only switched when needed. Switching it on by hand
+  lasts until the sensor next restarts.
+
+On start-up, on connecting to the broker
 and once a minute, each sensor writes a log line naming itself (for example `This is Yard Sensor 1
 (yard-sensor-1), MAC ...`), so `python -m esphome logs yard-sensor-1.yaml` shows which board you are talking to.

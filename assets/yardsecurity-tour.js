@@ -131,7 +131,7 @@
                 var c = cfg().mqtt || {};
                 return '<p>The ESPHome files are in the plugin\'s <code>esphome/</code> folder on GitHub (bobreese/fpp-plugin-YardSecurity). On your computer, copy <code>secrets.yaml.example</code> to <code>secrets.yaml</code> and fill in your Wi-Fi and:</p>' +
                     '<pre class="small border rounded p-2 mb-2 ys-tour-pre">mqtt_broker: "' + esc(window.location.hostname) + '"\nmqtt_username: "' + esc(c.username) + '"\nmqtt_password: "the password from step 2"</pre>' +
-                    '<p class="mb-1">Plug each ESP32 in by USB and run <code>esphome run yard-sensor-1.yaml</code> (then <code>-2</code>, <code>-3</code>). On each sensor\'s page (<code>http://yard-sensor-1.local</code>) turn <b>Radar Bluetooth</b> off.</p>' +
+                    '<p class="mb-1">Plug each ESP32 in by USB and run <code>esphome run yard-sensor-1.yaml</code> (then <code>-2</code>, <code>-3</code>). Each sensor turns the radar\'s Bluetooth off by itself. Its own page (<code>http://yard-sensor-1.local</code>) asks for the MQTT user name and password.</p>' +
                     '<p class="mb-0 small text-body-secondary">Not ready yet? Press Next. The sensors show up here by themselves once they are flashed.</p>';
             },
             check: function () {

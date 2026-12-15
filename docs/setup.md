@@ -24,7 +24,7 @@ Make two Command Presets per area (Status/Control → Command Presets), for exam
    - Built-in broker: **Turn on**.
 
 ## 3. ESP32 sensors (ESPHome)
-Flash each sensor and turn its Radar Bluetooth off: see [ESP32 Sensors (ESPHome)](esphome-sensors.md).
+Flash each sensor (it turns the radar's Bluetooth off by itself): see [ESP32 Sensors (ESPHome)](esphome-sensors.md).
 The sensors appear on the plugin page within a few seconds, with a live radar view.
 
 ## 4. Areas

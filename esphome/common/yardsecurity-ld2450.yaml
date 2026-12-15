@@ -23,6 +23,21 @@ esphome:
             level: INFO
             format: "This is %s (%s), MAC %s"
             args: ['"${friendly_name}"', '"${device_name}"', 'get_mac_address_pretty().c_str()']
+        # Keep the radar's Bluetooth off: with it on, anyone nearby with
+        # Hi-Link's phone app can watch the radar and change its settings.
+        # Checked after every start (power-up, flashing, update), once the
+        # radar has reported its settings; only switched if it is on, because
+        # switching restarts the radar for a moment.
+        - delay: 15s
+        - if:
+            condition:
+              switch.is_on: radar_bluetooth
+            then:
+              - logger.log:
+                  tag: yardsecurity
+                  level: INFO
+                  format: "Radar Bluetooth was on: turning it off"
+              - switch.turn_off: radar_bluetooth
 
 logger:
   level: INFO
@@ -41,10 +56,15 @@ ota:
   - platform: esphome
     password: !secret ota_password
 
-# Web page at http://<device_name>.local for checking the radar and turning
-# off its Bluetooth.
+# Web page at http://<device_name>.local for checking the radar. It asks for
+# a login: the same user name and password as MQTT (mqtt_username /
+# mqtt_password in secrets.yaml).
 web_server:
   port: 80
+  auth:
+    username: !secret mqtt_username
+    password: !secret mqtt_password
+    type: digest
 
 mqtt:
   id: mqtt_client
@@ -99,6 +119,7 @@ switch:
   - platform: ld2450
     ld2450_id: radar
     bluetooth:
+      id: radar_bluetooth
       name: "Radar Bluetooth"
 
 interval:

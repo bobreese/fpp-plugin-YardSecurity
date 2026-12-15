@@ -7,6 +7,8 @@ running list.
 
 ## 2026-12-15
 
+- Sensors: each sensor's web page now asks for a login (the MQTT user name and password); re-flash to get it
+- Sensors: the radar's Bluetooth is turned off automatically after every start
 - Reinstall on FPP 10.3 and older no longer deletes the settings and passwords
 - Docs: restoring a File Copy backup, including the FPP 10.3 settings-file gap
 
