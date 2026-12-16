@@ -7,6 +7,7 @@ running list.
 
 ## 2026-12-16
 
+- Sensors: Olimex ESP32-POE board option (wired Ethernet, Power over Ethernet)
 - Docs: arming from the show player with FPP's URL command
 
 ## 2026-12-15

@@ -6,7 +6,8 @@
 
 The files are in [`esphome/`](../esphome/): `yard-sensor-1.yaml`, `-2`, `-3`, the shared
 `common/yardsecurity-ld2450.yaml`, and one board file each sensor picks (`common/board-xiao-esp32c3.yaml`, the
-default, or `common/board-esp32dev.yaml`). Needs a current ESPHome (2026.10 or newer).
+default, `common/board-esp32dev.yaml`, or `common/board-olimex-esp32-poe.yaml` for wired Ethernet; see
+[Hardware and Wiring](hardware-and-wiring.md)). Needs a current ESPHome (2026.10 or newer).
 
 1. Copy `secrets.yaml.example` to `secrets.yaml` and fill in Wi-Fi, and the same MQTT user and password as the
    plugin page. `mqtt_broker` is the Yard-Security FPP's IP address.

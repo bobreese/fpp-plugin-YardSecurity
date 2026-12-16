@@ -3,6 +3,7 @@
 # board file, which sets the chip and the radar's two serial pins:
 #   board-xiao-esp32c3.yaml   Seeed Studio XIAO ESP32C3 (radar on D7 / D6)
 #   board-esp32dev.yaml       ESP32-WROOM-32 / 32U DevKit (radar on GPIO16 / GPIO17)
+#   board-olimex-esp32-poe.yaml  Olimex ESP32-POE, wired Ethernet + PoE (radar on GPIO36 / GPIO4)
 # The wiring for each board is at the top of its file.
 #
 # What it sends: about 4 times a second, on <prefix>/<device_name>/targets,

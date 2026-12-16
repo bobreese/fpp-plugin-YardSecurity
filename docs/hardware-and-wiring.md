@@ -33,6 +33,29 @@ order: 5V, RX, TX, GND.
 An ESP32-WROOM-32 / 32U DevKit works too: radar TX to GPIO16, RX to GPIO17, 5V to VIN, and in each
 `esphome/yard-sensor-N.yaml` switch the `board:` line to `common/board-esp32dev.yaml` (the line is there, commented).
 
+### Olimex ESP32-POE (wired Ethernet, Power over Ethernet)
+
+The [Olimex ESP32-POE](https://www.olimex.com/Products/IoT/ESP32/ESP32-POE/open-source-hardware) (or the isolated
+ESP32-POE-ISO) runs a sensor over one Ethernet cable for both network and power: no Wi-Fi gaps and no charger
+outdoors. It needs an IEEE 802.3af PoE switch or injector.
+
+| LD2450 | ESP32-POE |
+|---|---|
+| 5V | 5V |
+| GND | GND |
+| TX | GPIO36 (UEXT RXD) |
+| RX | GPIO4 (UEXT TXD) |
+
+- The board's Ethernet chip uses GPIO17, so the radar goes on the UEXT connector's serial pins instead of the
+  DevKit's. Check them against Olimex's "ESP32-POE connector signals" document before wiring, and that the 5V pin
+  can supply the radar's 200 mA on PoE.
+- **The ESP32-POE (not -ISO) has no isolation from the PoE supply:** unplug the Ethernet cable before connecting
+  USB to a computer for the first flash. Later updates go over the network.
+- The board is 75 x 28 mm, larger than the XIAO, and needs a weatherproof way in for the Ethernet cable.
+- In that sensor's `esphome/yard-sensor-N.yaml`: switch the `board:` line to `common/board-olimex-esp32-poe.yaml`
+  and un-comment `wifi: !remove` and `captive_portal: !remove` at the bottom (it uses Ethernet, not Wi-Fi). Forget
+  the two lines and ESPHome stops with "Component ethernet cannot be used together with component wifi".
+
 ## Mounting
 
 From Hi-Link's LD2450 manual:
