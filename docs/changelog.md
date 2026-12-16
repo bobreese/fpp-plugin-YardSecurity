@@ -9,6 +9,7 @@ running list.
 
 - Enclosures: printable PETG boxes and lids for the XIAO and the ESP32-POE, with a radar pocket built to
   Hi-Link's cover guidance
+- Enclosures: larger USB-C opening (11 x 5 mm) in the XIAO box so the plug fits without filing
 - Sensors: Olimex ESP32-POE board option (wired Ethernet, Power over Ethernet), with a wiring diagram
 - Docs: arming from the show player with FPP's URL command
 

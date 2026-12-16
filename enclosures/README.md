@@ -11,6 +11,7 @@ right in front of the sensor).
 | `xiao-ld2450-box-petg.stl` | Box for the Seeed XIAO ESP32C3 + LD2450, 56 x 56 x 30 mm, open at the back |
 | `xiao-ld2450-lid.stl` | Its lid: a 61 x 61 mm cap that fits over the outside of the box |
 | `xiao-ld2450-box-section.png` | Cross-section through the radar pocket |
+| `xiao-ld2450-box-usb-wall.png` | The side wall with the USB-C opening, seen from outside |
 | `esp32-poe-ld2450-box-petg.stl` | Box for the Olimex ESP32-POE + LD2450, 91.5 x 53 x 30 mm, open at the back |
 | `esp32-poe-ld2450-lid.stl` | Its lid: a 2 mm plate with a lip that fits inside the box |
 | `esp32-poe-ld2450-box-preview.png` | Preview of the ESP32-POE box |
@@ -38,6 +39,8 @@ in PLA or PETG: the worst case, reflecting the most signal back into the radar.
 
 - Radar: antenna side down onto the ledges, nothing else in front of it. If it's loose, a dab of hot glue on its
   back edges; keep glue off the antenna side.
+- XIAO: lay it flat on the floor of the box, USB-C end against the side wall, lined up with the 11 x 5 mm
+  opening, so a USB-C plug reaches the socket from outside.
 - XIAO's Wi-Fi antenna: on a side or the top wall, toward the house, not flat on the front.
 - Keep the cable secured behind the radar so it can't move in the wind.
 - Mount the box the same way round each time, so the sensor's left and right match **Swap left/right**.
