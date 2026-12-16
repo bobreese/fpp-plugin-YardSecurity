@@ -33,5 +33,6 @@ moves them to the config folder automatically.
 | `scripts/` | Install/uninstall, service control (`daemon.sh`) and broker control (`broker.sh`) |
 | `tools/` | `broker-on.sh`, `YardSecurity-BrokerOn.sh` (start-up launcher), `simulate.py` |
 | `esphome/` | ESPHome configs for the sensors |
-| `docs/` | This documentation and the wiring diagram |
+| `enclosures/` | 3D-printable sensor boxes and lids (STL) |
+| `docs/` | This documentation and the wiring diagrams |
 | `tests/` | Unit tests and an end-to-end test |

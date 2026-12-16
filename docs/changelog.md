@@ -7,6 +7,8 @@ running list.
 
 ## 2026-12-16
 
+- Enclosures: printable PETG boxes and lids for the XIAO and the ESP32-POE, with a radar pocket built to
+  Hi-Link's cover guidance
 - Sensors: Olimex ESP32-POE board option (wired Ethernet, Power over Ethernet), with a wiring diagram
 - Docs: arming from the show player with FPP's URL command
 

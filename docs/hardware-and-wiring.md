@@ -73,8 +73,9 @@ From Hi-Link's LD2450 manual:
   keep moving things behind it away, or put a small metal plate behind (never in front of) the board.
 - Keep swaying branches, inflatables and flags out of its view, and never aim two radars at each other (all are
   24 GHz).
-- Enclosure front: plain plastic, either thin (1 mm or less) or about 3.9 mm thick ABS, ideally with about
-  12 mm between the radar and the cover.
+- Enclosure front: plain plastic, either thin (1 mm or less) or about 3.9 mm thick ABS or PETG, with about
+  6 or 12 mm between the radar and the cover. Ready-to-print boxes for the XIAO and the ESP32-POE that follow this
+  are in [`enclosures/`](../enclosures/README.md).
 
 ## Animals and other false triggers
 
