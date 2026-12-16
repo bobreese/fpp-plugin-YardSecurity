@@ -40,3 +40,35 @@ The plugin adds four FPP commands, usable in the Scheduler, playlists, Command P
 1. Set the mode to **Only by the FPP Scheduler** and save.
 2. On the Yard Security FPP, **Content Setup → Scheduler**, add an entry of type *Command*:
    `Yard Security - Arm` at your start time, and another with `Yard Security - Disarm` at your end time.
+
+## Arming from the show player
+
+The show player can arm Yard Security the moment the show ends, using FPP's built-in **URL** command to run
+`Yard Security - Arm` on the Yard Security FPP. Disarming stays on the Yard Security FPP's own Scheduler.
+
+1. On the Yard Security FPP, set the mode to **Only by the FPP Scheduler** and save. Add a Scheduler entry of type
+   *Command* with `Yard Security - Disarm` for the morning (for example 7:30 AM, every day).
+2. On the show player, add a *Command* item with:
+
+   | Field | Value |
+   |---|---|
+   | Command | `URL` |
+   | URL | `http://<Yard Security FPP's IP>/api/command/Yard%20Security%20-%20Arm` (for example `http://192.168.1.108/api/command/Yard%20Security%20-%20Arm`) |
+   | Method | `GET` |
+
+   Put it in either place:
+   - **The show playlist's Lead Out section** (Content Setup → Playlists): arms the moment the show actually
+     ends, even if it is stopped early or the times change. Recommended.
+   - **A Scheduler entry** of type *Command* at the show's end time.
+3. Test it: open the URL in a browser. The Yard Security page's badge changes to **ARMED**.
+
+**Backup for nights the show does not run** (rain, show player off, playlist not started): the Arm never arrives,
+so also add a `Yard Security - Arm` Scheduler entry on the Yard Security FPP itself, about an hour after the show
+normally ends. Arming twice is harmless.
+
+The same URL form works for the other commands: `Yard%20Security%20-%20Disarm` and `Yard%20Security%20-%20Automatic`.
+If the Yard Security FPP has a UI password set, the request may be refused; test the URL from the show player's
+network after setting one.
+
+**Automatically after the show is over** does the same job without any of this: it watches the show player and
+arms once the show stops.

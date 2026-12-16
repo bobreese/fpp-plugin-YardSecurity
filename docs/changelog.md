@@ -5,6 +5,10 @@
 Notable changes, newest first. The plugin tracks `main` directly rather than tagging releases, so this is a
 running list.
 
+## 2026-12-16
+
+- Docs: arming from the show player with FPP's URL command
+
 ## 2026-12-15
 
 - Sensors: each sensor's web page now asks for a login (the MQTT user name and password); re-flash to get it
