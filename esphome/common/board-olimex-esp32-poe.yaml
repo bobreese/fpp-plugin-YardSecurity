@@ -4,13 +4,14 @@
 # It uses wired Ethernet, not Wi-Fi: in the sensor's own yard-sensor-N.yaml,
 # also un-comment the two lines "wifi: !remove" and "captive_portal: !remove".
 #
-# Wiring (the Ethernet chip uses GPIO17, so the radar goes on the UEXT
-# connector's serial pins; check them against Olimex's "ESP32-POE connector
-# signals" document before wiring):
-#   LD2450 5V  -> 5V    (the board's 5 V pin; the radar needs about 200 mA)
-#   LD2450 GND -> GND
-#   LD2450 TX  -> GPIO36 (UEXT RXD; input-only, which is all it needs)
-#   LD2450 RX  -> GPIO4  (UEXT TXD)
+# Wiring, on the side headers (EXT1 left, EXT2 right, pin 1 at the module
+# end; diagram: docs/wiring-esp32-poe-ld2450.svg):
+#   LD2450 5V  -> EXT1 pin 1  (+5V; an output on PoE, up to 0.8 A)
+#   LD2450 GND -> EXT1 pin 3  (GND)
+#   LD2450 TX  -> EXT2 pin 2  (GPI36; input-only, which is all it needs)
+#   LD2450 RX  -> EXT1 pin 9  (GPIO4)
+# The Ethernet chip uses GPIO17, so the radar uses GPI36/GPIO4 (Olimex's own
+# examples use this UART). They are also on UEXT: leave UEXT unused.
 #
 # Power: an IEEE 802.3af PoE switch or injector, through the Ethernet cable.
 # The ESP32-POE (not -ISO) has no isolation from the PoE supply: unplug the

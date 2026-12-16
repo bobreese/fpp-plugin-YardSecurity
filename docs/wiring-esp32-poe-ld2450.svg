@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Wiring: Olimex ESP32-POE to HLK-LD2450</title>
+  <rect width="1000" height="700" fill="#ffffff"/>
+  <text x="500" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#1f2328">Yard Security sensor wiring: Olimex ESP32-POE to HLK-LD2450</text>
+
+  <!-- ESP32-POE, top view (module at the top, Ethernet at the bottom), as in Olimex's pinout -->
+  <rect x="200" y="120" width="130" height="440" rx="8" fill="#c8312b" stroke="#7a1a16" stroke-width="2"/>
+  <rect x="222" y="128" width="86" height="70" rx="3" fill="#c9ced6" stroke="#57606a"/>
+  <text x="265" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#1f2328">ESP32-</text>
+  <text x="265" y="174" text-anchor="middle" font-size="11" font-weight="700" fill="#1f2328">WROOM-32</text>
+  <text x="265" y="235" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">ESP32-PoE</text>
+  <text x="265" y="300" text-anchor="middle" font-size="10" fill="#ffe0de">top view</text>
+  <text x="265" y="314" text-anchor="middle" font-size="10" fill="#ffe0de">EXT1 on the left,</text>
+  <text x="265" y="328" text-anchor="middle" font-size="10" fill="#ffe0de">EXT2 on the right,</text>
+  <text x="265" y="342" text-anchor="middle" font-size="10" fill="#ffe0de">pin 1 at the top</text>
+  <text x="265" y="390" text-anchor="middle" font-size="10" fill="#ffd33d">Solder the supplied</text>
+  <text x="265" y="404" text-anchor="middle" font-size="10" fill="#ffd33d">pin headers</text>
+  <!-- RJ45 -->
+  <rect x="222" y="500" width="86" height="76" rx="4" fill="#c9ced6" stroke="#57606a"/>
+  <text x="265" y="535" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Ethernet</text>
+  <text x="265" y="551" text-anchor="middle" font-size="11" fill="#1f2328">(PoE in)</text>
+  <line x1="265" y1="576" x2="265" y2="604" stroke="#57606a" stroke-width="4"/>
+  <rect x="160" y="604" width="210" height="34" rx="6" fill="#f2f4f7" stroke="#8c959f"/>
+  <text x="265" y="626" text-anchor="middle" font-size="13" fill="#1f2328">PoE switch or injector (802.3af)</text>
+
+  <!-- EXT1 (left), pins 1..10 top to bottom -->
+  <g fill="#c69026"><circle cx="200" cy="210" r="7"/><circle cx="200" cy="240" r="7"/><circle cx="200" cy="270" r="7"/><circle cx="200" cy="300" r="7"/><circle cx="200" cy="330" r="7"/><circle cx="200" cy="360" r="7"/><circle cx="200" cy="390" r="7"/><circle cx="200" cy="420" r="7"/><circle cx="200" cy="450" r="7"/><circle cx="200" cy="480" r="7"/></g>
+  <g font-size="12" fill="#8c959f" text-anchor="end">
+    <text x="118" y="214" font-weight="700" fill="#1f2328">1  +5V</text>
+    <text x="118" y="244">2  +3.3V</text>
+    <text x="118" y="274" font-weight="700" fill="#1f2328">3  GND</text>
+    <text x="118" y="304">4  ESP_EN</text>
+    <text x="118" y="334">5  GPIO0</text>
+    <text x="118" y="364">6  GPIO1</text>
+    <text x="118" y="394">7  GPIO2</text>
+    <text x="118" y="424">8  GPIO3</text>
+    <text x="118" y="454" font-weight="700" fill="#1f2328">9  GPIO4 (TX)</text>
+    <text x="118" y="484">10  GPIO5</text>
+  </g>
+  <text x="60" y="190" font-size="12" font-weight="700" fill="#57606a">EXT1</text>
+
+  <!-- EXT2 (right), pins 1..10 top to bottom -->
+  <g fill="#c69026"><circle cx="330" cy="210" r="7"/><circle cx="330" cy="240" r="7"/><circle cx="330" cy="270" r="7"/><circle cx="330" cy="300" r="7"/><circle cx="330" cy="330" r="7"/><circle cx="330" cy="360" r="7"/><circle cx="330" cy="390" r="7"/><circle cx="330" cy="420" r="7"/><circle cx="330" cy="450" r="7"/><circle cx="330" cy="480" r="7"/></g>
+  <g font-size="12" fill="#8c959f">
+    <text x="344" y="214">1  GPI39</text>
+    <text x="344" y="232" font-weight="700" fill="#1f2328">2  GPI36 (RX)</text>
+    <text x="344" y="274">3  GPI35</text>
+    <text x="344" y="304">4  GPI34</text>
+    <text x="344" y="334">5  GPIO33</text>
+    <text x="344" y="364">6  GPIO32</text>
+    <text x="344" y="394">7  GPIO16</text>
+    <text x="344" y="424">8  GPIO15</text>
+    <text x="344" y="454">9  GPIO14</text>
+    <text x="344" y="484">10  GPIO13</text>
+  </g>
+  <text x="344" y="190" font-size="12" font-weight="700" fill="#57606a">EXT2</text>
+
+  <!-- LD2450, back side with the 4-pin socket -->
+  <rect x="680" y="190" width="290" height="200" rx="10" fill="#1b4f8a" stroke="#0b2e55" stroke-width="2"/>
+  <text x="840" y="225" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">HLK-LD2450</text>
+  <text x="840" y="246" text-anchor="middle" font-size="12" fill="#d0e3ff">back side (connector side)</text>
+  <text x="870" y="290" text-anchor="middle" font-size="12" fill="#d0e3ff">The antenna patches on</text>
+  <text x="870" y="306" text-anchor="middle" font-size="12" fill="#d0e3ff">the other side face</text>
+  <text x="870" y="322" text-anchor="middle" font-size="12" fill="#d0e3ff">the yard</text>
+  <rect x="682" y="210" width="40" height="150" rx="4" fill="#e8e3d3" stroke="#8c7d55"/>
+  <text x="702" y="378" text-anchor="middle" font-size="10" fill="#ffffff">4-pin</text>
+  <g fill="#c69026"><circle cx="702" cy="230" r="7"/><circle cx="702" cy="265" r="7"/><circle cx="702" cy="300" r="7"/><circle cx="702" cy="335" r="7"/></g>
+  <g font-size="13" font-weight="700" fill="#ffffff">
+    <text x="732" y="235">5V</text>
+    <text x="732" y="270">RX</text>
+    <text x="732" y="305">TX</text>
+    <text x="732" y="340">GND</text>
+  </g>
+
+  <!-- wires, coloured as the cable supplied with the LD2450s -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- outlines so the yellow and white wires show on white -->
+    <path d="M193 270 H160 V85 H620 V335 H695" stroke="#57606a" stroke-width="8"/>
+    <path d="M193 450 H140 V70 H640 V265 H695" stroke="#57606a" stroke-width="8"/>
+    <path d="M193 210 H180 V100 H600 V230 H695" stroke="#1f2328" stroke-width="5"/>
+    <path d="M193 270 H160 V85 H620 V335 H695" stroke="#f2cc0c" stroke-width="5"/>
+    <path d="M193 450 H140 V70 H640 V265 H695" stroke="#ffffff" stroke-width="5"/>
+    <path d="M337 240 H520 V300 H695" stroke="#d1242f" stroke-width="5"/>
+  </g>
+  <g font-size="13" font-weight="700">
+    <line x1="664" y1="101" x2="690" y2="101" stroke="#1f2328" stroke-width="5"/>
+    <text x="698" y="106" fill="#1f2328">BLACK: radar 5V (+) to EXT1 pin 1 (+5V)</text>
+    <line x1="664" y1="126" x2="690" y2="126" stroke="#57606a" stroke-width="8"/>
+    <line x1="664" y1="126" x2="690" y2="126" stroke="#f2cc0c" stroke-width="5"/>
+    <text x="698" y="131" fill="#8a6d00">YELLOW: radar GND to EXT1 pin 3 (GND)</text>
+    <line x1="664" y1="151" x2="690" y2="151" stroke="#57606a" stroke-width="8"/>
+    <line x1="664" y1="151" x2="690" y2="151" stroke="#ffffff" stroke-width="5"/>
+    <text x="698" y="156" fill="#57606a">WHITE: radar RX to EXT1 pin 9 (GPIO4)</text>
+    <text x="470" y="322" fill="#d1242f">RED: radar TX to</text>
+    <text x="470" y="338" fill="#d1242f">EXT2 pin 2 (GPI36)</text>
+  </g>
+
+  <!-- notes -->
+  <g font-size="13.5" fill="#1f2328">
+    <text x="420" y="430">The data wires cross over: the radar's <tspan font-weight="700">TX</tspan> goes to the receive pin</text>
+    <text x="420" y="448"><tspan font-weight="700">GPI36</tspan>, the radar's <tspan font-weight="700">RX</tspan> to the transmit pin <tspan font-weight="700">GPIO4</tspan>. 3.3 V signals: direct.</text>
+    <text x="420" y="476">+5V on EXT1 is an output on PoE: up to 0.8 A (4 W with 3.3 V),</text>
+    <text x="420" y="494">plenty for the radar's ~200 mA.</text>
+    <text x="420" y="522">GPI36 and GPIO4 are also on the UEXT connector: leave UEXT unused.</text>
+    <text x="420" y="550" fill="#cf222e" font-weight="700">Not isolated: never connect USB while it is powered by PoE.</text>
+    <text x="420" y="568" fill="#cf222e" font-weight="700">Unplug the Ethernet cable for the first USB flash.</text>
+    <text x="420" y="596" fill="#57606a">Pins from Olimex's ESP32-POE pinout. Socket order on the LD2450:</text>
+    <text x="420" y="614" fill="#57606a">5V, RX, TX, GND. BLACK is +5V and RED is TX on the supplied cable.</text>
+  </g>
+</svg>

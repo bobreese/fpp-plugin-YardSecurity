@@ -39,16 +39,23 @@ The [Olimex ESP32-POE](https://www.olimex.com/Products/IoT/ESP32/ESP32-POE/open-
 ESP32-POE-ISO) runs a sensor over one Ethernet cable for both network and power: no Wi-Fi gaps and no charger
 outdoors. It needs an IEEE 802.3af PoE switch or injector.
 
-| LD2450 | ESP32-POE |
-|---|---|
-| 5V | 5V |
-| GND | GND |
-| TX | GPIO36 (UEXT RXD) |
-| RX | GPIO4 (UEXT TXD) |
+![Wiring: Olimex ESP32-POE to HLK-LD2450](wiring-esp32-poe-ld2450.svg)
 
-- The board's Ethernet chip uses GPIO17, so the radar goes on the UEXT connector's serial pins instead of the
-  DevKit's. Check them against Olimex's "ESP32-POE connector signals" document before wiring, and that the 5V pin
-  can supply the radar's 200 mA on PoE.
+Printable copy: [docs/wiring-esp32-poe-ld2450.png](wiring-esp32-poe-ld2450.png) (2000 x 1400).
+
+| LD2450 | Wire colour (supplied cable) | ESP32-POE |
+|---|---|---|
+| 5V (+) | **Black** | EXT1 pin 1 (+5V) |
+| GND | **Yellow** | EXT1 pin 3 (GND) |
+| TX | **Red** | EXT2 pin 2 (GPI36) |
+| RX | **White** | EXT1 pin 9 (GPIO4) |
+
+- Pins are from Olimex's [ESP32-POE pinout](https://github.com/OLIMEX/ESP32-POE/blob/master/DOCUMENTS/ESP32-POE-PINOUT.png):
+  EXT1 is the header on the left and EXT2 on the right (module at the top, Ethernet at the bottom), pin 1 at the
+  top. Solder the pin headers that come with the board.
+- The board's Ethernet chip uses GPIO17, so the radar uses GPI36 and GPIO4 (the same UART Olimex's own examples
+  use). These two are also wired to the UEXT connector, so leave UEXT unused.
+- On PoE, EXT1's +5V pin is an output good for up to 0.8 A (4 W shared with +3.3V), plenty for the radar's ~200 mA.
 - **The ESP32-POE (not -ISO) has no isolation from the PoE supply:** unplug the Ethernet cable before connecting
   USB to a computer for the first flash. Later updates go over the network.
 - The board is 75 x 28 mm, larger than the XIAO, and needs a weatherproof way in for the Ethernet cable.
