@@ -34,18 +34,20 @@ on to chase a specific problem, then off again.
 
 Off by default. **Settings → Logging → Trial logging for 7 days** adds, until it switches itself off:
 
-- **VISIT:** one line per visit to an area: where the person was first seen, where the area triggered, how close
+- **ENTER:** one line the moment an area triggers: where the person is, where they were first seen, and what the
+  lights are doing.
+- **VISIT:** one line per visit to an area, written once it is clear again: where the person was first seen, where the area triggered, how close
   they came, how long they stayed, and what the lights did (or why not).
 - **HEALTH:** one line per sensor each minute: updates per second, longest gap, radar state, MQTT reconnects.
 - **GHOST:** a warning when a target stays in one spot for 5 minutes.
 
-[Calibrating with Trial Logging](calibrating.md) explains each line and what to change. VISIT and GHOST lines record
+[Calibrating with Trial Logging](calibrating.md) explains each line and what to change. ENTER, VISIT and GHOST lines record
 when people were in your yard and where they stood, so only turn it on while calibrating.
 
 ## Never logged
 
 - Passwords (the show player's or the MQTT one).
-- Radar positions (where people were standing), except in VISIT and GHOST lines while trial logging is on.
+- Radar positions (where people were standing), except in ENTER, VISIT and GHOST lines while trial logging is on.
 
 ## Recent activity
 

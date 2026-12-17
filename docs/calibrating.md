@@ -17,6 +17,17 @@ mounted.
 Trial logging switches itself off after 7 days. Turn it on again for another week whenever you move a sensor or
 change an area. Read the lines in FPP under **Help → Logs** (the `plugin-fpp-plugin-YardSecurity.log` file).
 
+## ENTER: one line the moment an area triggers
+
+```
+ENTER Neighbor Yard (#3 yard-sensor-3): at 18.1 ft, 6.5 ft left; first seen 25.2 ft, 7.4 ft left; lights: ON being sent
+```
+
+Written as soon as someone has been in the area for **Must be there for**, so you can watch the log while you walk
+a test path. **at** is where they were when it triggered; **lights** is `ON being sent`, or why not (`not armed (…)`,
+`in cooldown, 12 s left`, `no enter action set`). The full story of the visit follows in its VISIT line once the
+area is clear again, which with a long **Stay lit after they leave** can be a minute or more later.
+
 ## VISIT: one line per visit to an area
 
 ```
@@ -78,6 +89,6 @@ the VISIT lines to what happened. Make one change at a time and give it a night.
 
 ## Privacy
 
-VISIT and GHOST lines record when people were in your yard and where they stood, including passers-by on the
+ENTER, VISIT and GHOST lines record when people were in your yard and where they stood, including passers-by on the
 sidewalk. They stay in the plugin log until FPP's log rotation removes them, or until the plugin is uninstalled.
 Only turn trial logging on while you are calibrating. See [Log Files](log-files.md).

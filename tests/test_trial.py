@@ -30,6 +30,7 @@ class VisitTests(unittest.TestCase):
         """path(t) -> (x_mm, y_mm) or None. Drives AreaTracker + VisitBook like the daemon does."""
         book, tr = T.VisitBook(), Y.AreaTracker()
         lines, queued = [], []
+        self.entered = []
         t = 0.0
         while t < 60:
             pos = path(t)
@@ -39,6 +40,7 @@ class VisitTests(unittest.TestCase):
             events, actions = tr.update(a, t, bool(inzone), armed)
             line, v = book.step(a, t, inzone, events, actions,
                                 lambda: "none - not armed (test)" if not armed else "none")
+            self.entered.extend(book.entered)
             if v is not None:
                 v.lights = "ON sent in 0.05 s (HTTP 200)"   # what the sender reports
                 queued.append(t)
@@ -68,6 +70,10 @@ class VisitTests(unittest.TestCase):
         self.assertIn("lights: ON sent in 0.05 s (HTTP 200)", line)
         self.assertIn("OFF sent after the 5 s hold", line)
         self.assertEqual(len(queued), 1)
+        self.assertEqual(len(self.entered), 1, self.entered)
+        self.assertTrue(self.entered[0].startswith("ENTER Driveway (#1 yard-sensor-1): at 14."), self.entered[0])
+        self.assertIn("first seen 25.", self.entered[0])
+        self.assertIn("lights: ON being sent", self.entered[0])
 
     def test_blip_too_short(self):
         a = area(maxFt=15, enterMs=1000)
@@ -75,6 +81,7 @@ class VisitTests(unittest.TestCase):
         self.assertEqual(len(lines), 1, lines)
         self.assertIn("too short to count (Must be there for 1000 ms)", lines[0])
         self.assertNotIn("lights:", lines[0])
+        self.assertEqual(self.entered, [])   # never triggered, so no ENTER line
 
     def test_not_armed(self):
         a = area(maxFt=15, holdSec=2)
@@ -82,6 +89,8 @@ class VisitTests(unittest.TestCase):
         self.assertEqual(len(lines), 1, lines)
         self.assertIn("lights: none - not armed (test)", lines[0])
         self.assertEqual(queued, [])
+        self.assertEqual(len(self.entered), 1, self.entered)
+        self.assertIn("lights: none - not armed (test)", self.entered[0])
 
 
     def test_second_visit_without_leaving_view_has_no_new_first_seen(self):

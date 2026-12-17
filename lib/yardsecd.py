@@ -681,6 +681,8 @@ class Daemon:
                             return "none - no enter action set"
                         return "none"
                     line, visit = self.visitbook.step(area, now, inzone, events, actions, why)
+                    for entered in self.visitbook.entered:
+                        log.info(entered + self._sim_tag(area["sensor"]))
                     if line:
                         log.info(line + self._sim_tag(area["sensor"]))
                 for a in actions:
@@ -700,7 +702,7 @@ class Daemon:
         on = until > time.time()
         if on != self.trial_on:
             if on:
-                log.info("Trial logging is on until %s: VISIT, HEALTH and GHOST lines follow",
+                log.info("Trial logging is on until %s: ENTER, VISIT, HEALTH and GHOST lines follow",
                          time.strftime("%Y-%m-%d %H:%M", time.localtime(until)))
                 self.connects_reported = max(0, self.mqtt.connects - 1)
             else:

@@ -3,6 +3,9 @@
 Turned on from the page for a limited time (config "trialUntil", seconds since
 the epoch). Meant for judging sensors in the yard:
 
+  ENTER   one line the moment an area triggers: where the person is, where they
+          were first seen, and what the lights are doing. Its VISIT line follows
+          once the area is clear again.
   VISIT   one line per visit to an area, written when the area is clear again:
           where the person was first seen, where the area triggered, how close
           they came, how long they stayed and what happened to the lights.
@@ -66,6 +69,13 @@ class Visit:
         d = min(dist_ft(t) for t in inzone)
         self.closest = d if self.closest is None else min(self.closest, d)
 
+    def enter_line(self, area, sensor, lights):
+        parts = ["at %s" % fmt_pos(self.trigger) if self.trigger else "in the area"]
+        parts.append("first seen %s" % fmt_pos(self.first_seen) if self.first_seen
+                     else "already in view (no new arrival since the last visit)")
+        parts.append("lights: " + (lights or "none"))
+        return "ENTER %s (%s): %s" % (area["name"], sensor_label(sensor), "; ".join(parts))
+
     def line(self, area, sensor):
         parts = []
         parts.append("first seen %s" % fmt_pos(self.first_seen) if self.first_seen
@@ -93,6 +103,7 @@ class VisitBook:
         self.arrivals = {}   # sensor -> (time, position) of the latest arrival
         self._seen = {}      # sensor -> time it last had any target
         self._used = {}      # area id -> arrival time its last visit already reported
+        self.entered = []    # ENTER lines from the latest step(), for the caller to log
 
     def sensor_update(self, sensor, now, targets):
         """Note when someone arrives in a sensor's view (none seen for a while, then someone)."""
@@ -106,6 +117,7 @@ class VisitBook:
         """Feed one tick for one area. why_no_lights() explains a trigger that sent nothing.
         Returns (finished VISIT line or None, the Visit an ON command was just queued for or None)."""
         aid = area["id"]
+        self.entered = []
         v = self.visits.get(aid)
         if inzone:
             if v is None:
@@ -125,6 +137,8 @@ class VisitBook:
                 v.trigger = nearest(inzone) if inzone else v.trigger
                 if "enter" not in actions:
                     v.lights = why_no_lights()
+                self.entered.append(v.enter_line(area, area["sensor"],
+                                                 "ON being sent" if "enter" in actions else v.lights))
             if "enter" in actions:
                 late = "" if "occupied" in events else " (late: %.1f s after it triggered)" % (now - v.start)
                 v.lights = "ON queued" + late

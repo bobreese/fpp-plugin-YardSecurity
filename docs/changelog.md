@@ -7,6 +7,7 @@ running list.
 
 ## 2026-12-17
 
+- Trial logging: an ENTER line the moment an area triggers, so you can follow a test walk live
 - Page: hover over any button (or tap it on a phone) for a short description of what it does
 
 ## 2026-12-16

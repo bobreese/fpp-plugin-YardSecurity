@@ -221,7 +221,7 @@
             </div>
             <div class="form-check mt-2">
                 <input class="form-check-input" type="checkbox" id="ys-trial">
-                <label class="form-check-label" for="ys-trial">Trial logging for 7 days: a VISIT line per visit (where people
+                <label class="form-check-label" for="ys-trial">Trial logging for 7 days: an ENTER line the moment an area triggers, a VISIT line per visit (where people
                     were first seen, where the area triggered, how close they came, how long they stayed, what the lights did),
                     a HEALTH line per sensor each minute, and GHOST alerts for something held in one spot</label>
                 <div class="form-text" id="ys-trial-state"></div>
