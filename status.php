@@ -12,7 +12,7 @@
                 You had turned it on; an FPP OS upgrade removes its settings from the system. Your areas and the
                 sensor password are still saved.
             </div>
-            <button type="button" class="btn btn-warning" id="ys-broker-restore">Turn it back on</button>
+            <button type="button" class="btn btn-warning" id="ys-broker-restore" title="Start the built-in sensor broker again">Turn it back on</button>
         </div>
     </div>
 
@@ -20,16 +20,16 @@
     <div class="card mb-3">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">
             <h2 class="h5 mb-0 me-auto">Yard Security</h2>
-            <button type="button" class="btn btn-sm btn-outline-primary" id="ys-tour-start">Walkthrough</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="ys-tour-start" title="Replay the first-time setup tour">Walkthrough</button>
             <span id="ys-armed-badge" class="badge text-bg-secondary fs-6">...</span>
         </div>
         <div class="card-body">
             <p id="ys-arm-reason" class="mb-2 text-body-secondary">Loading...</p>
             <div class="d-flex flex-wrap gap-2 mb-3">
-                <button type="button" class="btn btn-success" data-ys-cmd="arm">Arm now</button>
-                <button type="button" class="btn btn-danger" data-ys-cmd="disarm">Disarm now</button>
-                <button type="button" class="btn btn-outline-secondary" data-ys-cmd="auto">Automatic</button>
-                <button type="button" class="btn btn-outline-info ms-md-auto" id="ys-sim-open">Simulate</button>
+                <button type="button" class="btn btn-success" data-ys-cmd="arm" title="Arm now: areas light for visitors until you disarm or press Automatic">Arm now</button>
+                <button type="button" class="btn btn-danger" data-ys-cmd="disarm" title="Disarm now: no area lights until you arm again or press Automatic">Disarm now</button>
+                <button type="button" class="btn btn-outline-secondary" data-ys-cmd="auto" title="Go back to the arming mode chosen in Settings">Automatic</button>
+                <button type="button" class="btn btn-outline-info ms-md-auto" id="ys-sim-open" title="Test your areas with made-up people instead of walking the yard">Simulate</button>
             </div>
             <div id="ys-sim-form" class="border rounded p-3 mb-3 d-none">
                 <h3 class="h6">Simulate sensors</h3>
@@ -56,14 +56,14 @@
                     </label>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="button" class="btn btn-info" id="ys-sim-start">Start simulation</button>
-                    <button type="button" class="btn btn-outline-secondary" id="ys-sim-cancel">Cancel</button>
+                    <button type="button" class="btn btn-info" id="ys-sim-start" title="Start the simulated visitors">Start simulation</button>
+                    <button type="button" class="btn btn-outline-secondary" id="ys-sim-cancel" title="Close without simulating">Cancel</button>
                 </div>
             </div>
             <div id="ys-sim-running" class="alert alert-info d-none" role="status">
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <div class="me-auto"><b>Simulation running</b>: <span id="ys-sim-text"></span></div>
-                    <button type="button" class="btn btn-sm btn-light" id="ys-sim-stop">Stop simulation</button>
+                    <button type="button" class="btn btn-sm btn-light" id="ys-sim-stop" title="Stop the simulation and go back to the real sensors">Stop simulation</button>
                 </div>
             </div>
             <div class="row g-2 small">
@@ -79,9 +79,9 @@
         <div class="card-header d-flex flex-wrap align-items-center gap-2">
             <h2 class="h5 mb-0 me-auto">Sensors (live)</h2>
             <div class="btn-group btn-group-sm" role="group" aria-label="Sensor view size" id="ys-sensor-size">
-                <button type="button" class="btn btn-outline-secondary" data-size="small" aria-pressed="false">Small</button>
-                <button type="button" class="btn btn-outline-secondary" data-size="medium" aria-pressed="true">Medium</button>
-                <button type="button" class="btn btn-outline-secondary" data-size="large" aria-pressed="false">Large</button>
+                <button type="button" class="btn btn-outline-secondary" data-size="small" title="Small live views, to fit more sensors on screen" aria-pressed="false">Small</button>
+                <button type="button" class="btn btn-outline-secondary" data-size="medium" title="Medium live views" aria-pressed="true">Medium</button>
+                <button type="button" class="btn btn-outline-secondary" data-size="large" title="Large live views, easiest to read on a phone" aria-pressed="false">Large</button>
             </div>
         </div>
         <div class="card-body">
@@ -97,8 +97,8 @@
     <div class="card mb-3">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">
             <h2 class="h5 mb-0 me-auto">Areas</h2>
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="ys-refresh-presets">Reload show presets</button>
-            <button type="button" class="btn btn-sm btn-primary" id="ys-add-area">Add area</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="ys-refresh-presets" title="Fetch the latest command presets from the show player">Reload show presets</button>
+            <button type="button" class="btn btn-sm btn-primary" id="ys-add-area" title="Add a new trigger area for a sensor">Add area</button>
         </div>
         <div class="card-body">
             <p class="small text-body-secondary">
@@ -190,8 +190,8 @@
                     <label class="form-label" for="ys-mqtt-password">MQTT password</label>
                     <div class="input-group">
                         <input class="form-control" id="ys-mqtt-password" type="password" autocomplete="new-password">
-                        <button class="btn btn-outline-secondary" type="button" id="ys-gen-password">New</button>
-                        <button class="btn btn-outline-secondary" type="button" id="ys-show-mqtt-password">Show</button>
+                        <button class="btn btn-outline-secondary" type="button" id="ys-gen-password" title="Make a new random sensor password (sensors then need re-flashing)">New</button>
+                        <button class="btn btn-outline-secondary" type="button" id="ys-show-mqtt-password" title="Show or hide the sensor password">Show</button>
                     </div>
                 </div>
                 <div class="col-12 col-md-3">
@@ -203,8 +203,8 @@
             <div class="border rounded p-2 mt-2 ys-builtin">
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <span>Built-in broker: <b id="ys-broker-state">...</b></span>
-                    <button type="button" class="btn btn-sm btn-success" id="ys-broker-on">Turn on</button>
-                    <button type="button" class="btn btn-sm btn-outline-danger" id="ys-broker-off">Turn off</button>
+                    <button type="button" class="btn btn-sm btn-success" id="ys-broker-on" title="Start the built-in sensor broker on this FPP">Turn on</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="ys-broker-off" title="Stop the built-in sensor broker (sensors stop reporting)">Turn off</button>
                 </div>
                 <div class="form-text">
                     Turning it on starts FPP's Mosquitto broker on port 1883 of this device for your local network, with the
@@ -230,7 +230,7 @@
     </div>
 
     <div class="ys-savebar d-flex flex-wrap gap-2 align-items-center mb-3">
-        <button type="button" class="btn btn-primary" id="ys-save">Save settings</button>
+        <button type="button" class="btn btn-primary" id="ys-save" title="Save every change on this page">Save settings</button>
         <span id="ys-dirty" class="text-warning-emphasis small d-none">Unsaved changes</span>
     </div>
 

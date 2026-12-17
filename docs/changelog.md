@@ -5,6 +5,10 @@
 Notable changes, newest first. The plugin tracks `main` directly rather than tagging releases, so this is a
 running list.
 
+## 2026-12-17
+
+- Page: hover over any button (or tap it on a phone) for a short description of what it does
+
 ## 2026-12-16
 
 - Enclosures: printable PETG boxes and lids for the XIAO and the ESP32-POE, with a radar pocket built to

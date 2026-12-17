@@ -159,9 +159,9 @@
             '  <div class="mb-2"><div class="small fw-bold">When someone enters</div>' + actionHtml('enter', a.onEnter) + '</div>' +
             '  <div class="mb-2"><div class="small fw-bold">When the area is clear again</div>' + actionHtml('exit', a.onExit) + '</div>' +
             '  <div class="d-flex flex-wrap gap-2">' +
-            '    <button type="button" class="btn btn-sm btn-outline-success" data-test="enter">Test enter</button>' +
-            '    <button type="button" class="btn btn-sm btn-outline-secondary" data-test="exit">Test exit</button>' +
-            '    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" data-del="1">Remove area</button>' +
+            '    <button type="button" class="btn btn-sm btn-outline-success" data-test="enter" title="Run this area&#39;s On action now, without anyone in the area">Test enter</button>' +
+            '    <button type="button" class="btn btn-sm btn-outline-secondary" data-test="exit" title="Run this area&#39;s Off action now">Test exit</button>' +
+            '    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" data-del="1" title="Delete this area (asks first)">Remove area</button>' +
             '  </div>' +
             '</div>';
     }
@@ -174,6 +174,8 @@
         }
         box.innerHTML = cfg.areas.map(areaHtml).join('');
         updateAreaBadges();
+        // FPP turns [title] into its own tooltips; run it again for the new buttons.
+        if (typeof SetupToolTips === 'function') { SetupToolTips(); }
     }
 
     function readAction(el, prefix) {
