@@ -45,14 +45,35 @@ class RecorderTests(unittest.TestCase):
         r = R.Recorder(self.dir)
         os.makedirs(self.dir)
         for i in range(R.KEEP + 3):
-            p = os.path.join(self.dir, "old-%02d.csv" % i)
+            p = os.path.join(self.dir, "YardSecurity-old-%02d.csv" % i)
             open(p, "w").write(R.HEADER)
             os.utime(p, (1000 + i, 1000 + i))
+        other = os.path.join(self.dir, "someone-elses.csv")   # FPP's other uploads are never touched
+        open(other, "w").write("x")
+        os.utime(other, (1, 1))
         r.start("s", 1, now=0)
+        r.targets("s", [(0, 5 * FT)])
         r.stop("s")
         names = [f["name"] for f in r.files()]
         self.assertEqual(len(names), R.KEEP)
-        self.assertNotIn("old-00.csv", names)
+        self.assertNotIn("YardSecurity-old-00.csv", names)
+        self.assertTrue(os.path.exists(other))
+
+    def test_empty_recording_not_kept(self):
+        r = R.Recorder(self.dir)
+        name = r.start("yard-sensor-1", 2, now=0)
+        self.assertTrue(name.startswith("YardSecurity-yard-sensor-1-"))
+        self.assertIsNone(r.stop("yard-sensor-1"))
+        self.assertEqual(r.files(), [])
+
+    def test_adopt_old_folder(self):
+        old = os.path.join(self.tmp.name, "plugindata-recordings")
+        os.makedirs(old)
+        open(os.path.join(old, "yard-sensor-3-20261218-152309.csv"), "w").write(R.HEADER)
+        r = R.Recorder(self.dir)
+        r.adopt(old)
+        self.assertEqual([f["name"] for f in r.files()], ["YardSecurity-yard-sensor-3-20261218-152309.csv"])
+        self.assertFalse(os.path.exists(old))
 
 
 if __name__ == "__main__":

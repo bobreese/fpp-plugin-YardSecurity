@@ -32,7 +32,7 @@
 				"about": "passers-by",
 				"keptDays": null,
 				"canDelete": false,
-				"where": "plugin data folder (newest 10 recordings kept)"
+				"where": "FPP upload folder (newest 10 recordings kept)"
 			}
 		],
 		"sensors": [

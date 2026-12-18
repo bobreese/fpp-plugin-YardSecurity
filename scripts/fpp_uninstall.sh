@@ -24,6 +24,7 @@ case "${FPP_PLUGIN_REINSTALL-unset}" in
         echo "passwords, log and built-in broker are kept. After a real uninstall, remove them by hand:"
         echo "  ${MEDIADIR}/config/plugin.fpp-plugin-YardSecurity.json"
         echo "  ${MEDIADIR}/plugindata/fpp-plugin-YardSecurity/"
+        echo "  ${MEDIADIR}/upload/YardSecurity-*.csv (Record button files)"
         echo "  /etc/mosquitto/conf.d/fpp-plugin-YardSecurity.conf and /etc/mosquitto/fpp-plugin-YardSecurity.passwd"
         ;;
 esac
@@ -41,6 +42,8 @@ fi
 if [ "${REMOVE_ALL}" = "1" ]; then
     rm -rf "${MEDIADIR}/plugindata/fpp-plugin-YardSecurity"
     rm -f "${MEDIADIR}/config/plugin.fpp-plugin-YardSecurity.json"
+    # Record button files in FPP's upload folder.
+    rm -f "${MEDIADIR}"/upload/YardSecurity-*.csv
     # The plugin's own log, including FPP's rotated copies.
     rm -f "${LOGDIR}"/plugin-fpp-plugin-YardSecurity.log*
 fi

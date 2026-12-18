@@ -76,8 +76,10 @@ Each sensor card on the page has **Record: 2 min / 5 min / 10 min**. While it ru
 - the live view draws a red trail of where the dots have been, so you can see your path as you walk;
 - the card shows **REC**, the time left and how many readings so far, with a **Stop** button.
 
-It stops by itself when the time is up. The files are listed under the sensor views as **Recordings**; click one to
-download it and open it in Excel. Only the newest 10 are kept.
+It stops by itself when the time is up. The files are saved in FPP's upload folder as
+`YardSecurity-<sensor>-<date>-<time>.csv`. Download one from the **Recordings** list under the sensor views, or from
+**Content Setup → File Manager → Uploads**, and open it in Excel. Only the newest 10 are kept, and a recording in which
+nobody was seen is not kept at all. The buttons are greyed out on a sensor that isn't reporting.
 
 ```
 time,sensor,target,x_ft,y_ft,distance_ft
@@ -124,5 +126,5 @@ sidewalk. They stay in the plugin log until FPP's log rotation removes them, or 
 Only turn trial logging on while you are calibrating. See [Log Files](log-files.md).
 
 Recordings are the same kind of information in more detail: every position the sensor reported for up to 10 minutes,
-including anyone walking past. They are kept in `plugindata/fpp-plugin-YardSecurity/recordings/` (the newest 10),
+including anyone walking past. They are kept in FPP's upload folder (the newest 10), where File Manager can delete them,
 and uninstalling the plugin deletes them (a Reinstall keeps them).

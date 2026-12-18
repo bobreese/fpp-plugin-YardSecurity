@@ -507,7 +507,7 @@
     var TRAIL_MAX = 600;
     var lastRecording = '';
 
-    function recordHtml(name, rec) {
+    function recordHtml(name, rec, reporting) {
         if (rec) {
             var left = rec.secondsLeft || 0;
             return '<div class="small mt-1 d-flex flex-wrap align-items-center gap-2">' +
@@ -515,9 +515,12 @@
                 '<span>' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2) + ' left, ' + (rec.rows || 0) + ' readings</span>' +
                 '<button type="button" class="btn btn-sm btn-outline-danger py-0" data-recstop="' + esc(name) + '" title="Stop recording now and keep what was recorded">Stop</button></div>';
         }
+        var why = 'This sensor is not reporting, so there is nothing to record';
         return '<div class="small mt-1 d-flex flex-wrap align-items-center gap-2"><span>Record:</span>' +
-            '<div class="btn-group btn-group-sm">' + [2, 5, 10].map(function (m) {
-                return '<button type="button" class="btn btn-outline-secondary py-0" data-rec="' + esc(name) + '" data-min="' + m + '" title="Save every position this sensor reports for ' + m + ' minutes, and draw a trail">' + m + ' min</button>';
+            // A disabled button shows no tooltip, so the group carries it.
+            '<div class="btn-group btn-group-sm"' + (reporting ? '' : ' title="' + why + '"') + '>' + [2, 5, 10].map(function (m) {
+                return '<button type="button" class="btn btn-outline-secondary py-0" data-rec="' + esc(name) + '" data-min="' + m + '"' +
+                    (reporting ? ' title="Save every position this sensor reports for ' + m + ' minutes, and draw a trail"' : ' disabled') + '>' + m + ' min</button>';
             }).join('') + '</div></div>';
     }
 
@@ -537,7 +540,7 @@
         api('recordings').then(function (r) {
             var files = (r && r.files) || [];
             $('ys-recordings').innerHTML = files.length ?
-                '<div class="fw-semibold mb-1">Recordings <span class="fw-normal text-body-secondary">(newest 10 kept)</span></div><ul class="list-unstyled mb-0">' +
+                '<div class="fw-semibold mb-1">Recordings <span class="fw-normal text-body-secondary">(newest 10 kept; also in Content Setup &rarr; File Manager &rarr; Uploads)</span></div><ul class="list-unstyled mb-0">' +
                 files.map(function (f) {
                     var when = new Date(f.mtime * 1000).toLocaleString();
                     return '<li><a href="' + API + 'recordings/' + encodeURIComponent(f.name.replace(/\.csv$/, '')) + '" download="' + esc(f.name) + '">' + esc(f.name) + '</a> ' +
@@ -580,7 +583,7 @@
                 sensorSvg(n, s, areas, idx) +
                 '<div class="small">' + (targets.length ? targets.map(esc).join('<br>') : '<span class="text-body-secondary">Nobody seen</span>') + '</div>' +
                 (areas.length ? '<div class="small text-body-secondary">Areas: ' + areas.map(function (a) { return '<strong class="text-body">' + esc(a.name) + '</strong>'; }).join(', ') + '</div>' : '') +
-                (s.simulated ? '' : flipSwitchHtml(n, idx) + recordHtml(n, (st.recording || {})[n])) +
+                (s.simulated ? '' : flipSwitchHtml(n, idx) + recordHtml(n, (st.recording || {})[n], s.online && s.ageSec !== null && s.ageSec !== undefined && s.ageSec <= 5)) +
                 '</div></div>';
         }).join('');
     }
@@ -787,7 +790,7 @@
                 api('record', 'POST', { sensor: name, minutes: Number(btn.getAttribute('data-min')) });
             req.then(function (r) {
                 if (r && r.ok) {
-                    toast(stop ? 'Recording saved: ' + (r.file || '') : 'Recording ' + name + ' - walk the area now');
+                    toast(stop ? (r.file ? 'Recording saved: ' + r.file : 'Nobody was seen, so no file was kept') : 'Recording ' + name + ' - walk the area now');
                 } else {
                     toast((r && r.error) || 'Could not start the recording', false);
                 }

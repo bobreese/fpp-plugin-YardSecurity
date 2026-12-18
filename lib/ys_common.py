@@ -11,7 +11,7 @@ Everything else lives in <mediadir>/plugindata/fpp-plugin-YardSecurity/:
   broker-wanted present while the built-in broker is meant to be on
   state.json    the arm/disarm override set by FPP commands or the web UI
   daemon.sock   control socket the web UI and FPP commands talk to
-  recordings/   CSV files from the page's Record button (newest 10 kept)
+  recordings/   where Record button files were kept before; moved to upload/ on start
   daemon.pid    pid of the running daemon (daemon.pid.lock keeps a second copy from starting)
 """
 
@@ -35,7 +35,9 @@ SECRETS_FILE = os.path.join(DATADIR, "secrets.json")
 STATE_FILE = os.path.join(DATADIR, "state.json")
 SOCKET_FILE = os.path.join(DATADIR, "daemon.sock")
 PID_FILE = os.path.join(DATADIR, "daemon.pid")
-RECORDINGS_DIR = os.path.join(DATADIR, "recordings")
+# Record button files: FPP's upload folder, so File Manager -> Uploads lists them.
+RECORDINGS_DIR = os.environ.get("YS_RECDIR", os.path.join(MEDIADIR, "upload"))
+OLD_RECORDINGS_DIR = os.path.join(DATADIR, "recordings")
 LOG_FILE = os.path.join(LOGDIR, "plugin-%s.log" % REPO_NAME)
 
 MM_PER_FT = 304.8

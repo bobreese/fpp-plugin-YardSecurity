@@ -390,9 +390,14 @@ function yardSecApiRecStop()
     return json(yardSecDaemon(array('cmd' => 'recstop', 'sensor' => isset($b['sensor']) ? (string) $b['sensor'] : '')));
 }
 
+// Record button files live in FPP's upload folder (File Manager -> Uploads).
 function yardSecRecordingsDir()
 {
-    return yardSecDataDir() . '/recordings';
+    global $settings;
+    if (!empty($settings['uploadDirectory'])) {
+        return rtrim($settings['uploadDirectory'], '/');
+    }
+    return (isset($settings['mediaDirectory']) ? $settings['mediaDirectory'] : '/home/fpp/media') . '/upload';
 }
 
 // GET /api/plugin/fpp-plugin-YardSecurity/recordings
@@ -401,7 +406,7 @@ function yardSecApiRecordings()
 {
     $out = array();
     foreach ((array) @scandir(yardSecRecordingsDir()) as $n) {
-        if (!preg_match('/^[A-Za-z0-9_.\-]+\.csv$/', $n)) {
+        if (!preg_match('/^YardSecurity-[A-Za-z0-9_.\-]+\.csv$/', $n)) {
             continue;
         }
         $f = yardSecRecordingsDir() . '/' . $n;
@@ -420,7 +425,7 @@ function yardSecApiRecordingFile()
         $n .= '.csv';
     }
     $f = yardSecRecordingsDir() . '/' . $n;
-    if (!preg_match('/^[A-Za-z0-9_.\-]+\.csv$/', $n) || !is_file($f)) {
+    if (!preg_match('/^YardSecurity-[A-Za-z0-9_.\-]+\.csv$/', $n) || !is_file($f)) {
         http_response_code(404);
         return json(array('ok' => false, 'error' => 'No such recording'));
     }

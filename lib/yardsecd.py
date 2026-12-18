@@ -529,6 +529,7 @@ class Daemon:
         self.connects_reported = 0
         # Short timed recordings of every reading (Record button on the page).
         self.recorder = R.Recorder(C.RECORDINGS_DIR, log)
+        self.recorder.adopt(C.OLD_RECORDINGS_DIR)
         self.apply_log_level()
         self.show = ShowLink(self)
         self.mqtt = MqttLink(self)

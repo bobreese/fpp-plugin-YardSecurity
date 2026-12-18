@@ -4,8 +4,10 @@ Each sensor sends up to 3 people's positions 4 times a second. While a
 recording runs, every reading is written to a CSV file (one row per person
 per reading) so a test walk can be plotted or matched against camera video.
 
-Recordings always stop by themselves (at most MAX_MINUTES) and only the
-newest KEEP files are kept, so they cannot fill the SD card.
+Recordings go in FPP's upload folder (File Manager -> Uploads) as
+YardSecurity-<sensor>-<time>.csv. They always stop by themselves (at most
+MAX_MINUTES), a recording with no readings is deleted, and only the newest
+KEEP of this plugin's files are kept, so they cannot fill the SD card.
 """
 
 import math
@@ -17,7 +19,18 @@ MAX_MINUTES = 10
 KEEP = 10
 MM_PER_FT = 304.8
 HEADER = "time,sensor,target,x_ft,y_ft,distance_ft\n"
-NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+\.csv$")
+PREFIX = "YardSecurity-"
+NAME_RE = re.compile(r"^YardSecurity-[A-Za-z0-9_.-]+\.csv$")
+
+
+def _give_to_fpp(path):
+    # The daemon runs as root; let FPP's File Manager (the fpp user) manage the file.
+    try:
+        import pwd
+        pw = pwd.getpwnam("fpp")
+        os.chown(path, pw.pw_uid, pw.pw_gid)
+    except (ImportError, KeyError, OSError):
+        pass
 
 
 class Recorder:
@@ -33,9 +46,12 @@ class Recorder:
         os.makedirs(self.folder, exist_ok=True)
         stamp = time.strftime("%Y%m%d-%H%M%S")
         safe = re.sub(r"[^A-Za-z0-9_.-]", "_", sensor) or "sensor"
-        name = "%s-%s.csv" % (safe, stamp)
-        fh = open(os.path.join(self.folder, name), "w", encoding="utf-8")
+        name = "%s%s-%s.csv" % (PREFIX, safe, stamp)
+        path = os.path.join(self.folder, name)
+        fh = open(path, "w", encoding="utf-8")
         fh.write(HEADER)
+        fh.flush()
+        _give_to_fpp(path)
         self.active[sensor] = {"until": now + minutes * 60, "fh": fh, "file": name, "rows": 0,
                                "started": now}
         if self.log:
@@ -51,6 +67,16 @@ class Recorder:
             r["fh"].close()
         except OSError:
             pass
+        if r["rows"] == 0:
+            # Nobody was seen (or the sensor never reported): don't let an
+            # empty file push a real recording out of the newest KEEP.
+            try:
+                os.unlink(os.path.join(self.folder, r["file"]))
+            except OSError:
+                pass
+            if self.log:
+                self.log.info("Recording of %s %s: nothing seen, no file kept", sensor, why)
+            return None
         if self.log:
             self.log.info("Recording of %s %s: %s, %d rows", sensor, why, r["file"], r["rows"])
         return r["file"]
@@ -98,6 +124,25 @@ class Recorder:
             out.append({"name": n, "size": st.st_size, "mtime": int(st.st_mtime)})
         out.sort(key=lambda f: f["mtime"], reverse=True)
         return out
+
+    def adopt(self, old_folder):
+        """Move recordings an earlier version kept in plugindata into this folder."""
+        try:
+            names = [n for n in os.listdir(old_folder) if n.endswith(".csv")]
+        except OSError:
+            return
+        try:
+            os.makedirs(self.folder, exist_ok=True)
+            for n in names:
+                new = n if n.startswith(PREFIX) else PREFIX + n
+                dst = os.path.join(self.folder, new)
+                if not os.path.exists(dst):
+                    os.replace(os.path.join(old_folder, n), dst)
+                    _give_to_fpp(dst)
+            if not os.listdir(old_folder):
+                os.rmdir(old_folder)
+        except OSError:
+            pass
 
     def _prune(self):
         busy = {r["file"] for r in self.active.values()}
