@@ -5,6 +5,10 @@
 Notable changes, newest first. The plugin tracks `main` directly rather than tagging releases, so this is a
 running list.
 
+## 2026-12-18
+
+- Daemon: a lock makes sure only one copy runs, even if a plugin update starts it twice at the same instant.
+
 ## 2026-12-17
 
 - Page: the live view now reaches past 22 ft when an area does (the furthest area plus 3 ft, up to 32 ft), with a ring every 5 ft, so the whole area and anyone just outside it stay on screen.

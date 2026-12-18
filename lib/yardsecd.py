@@ -10,6 +10,7 @@ enabled on its page.
 """
 
 import base64
+import fcntl
 import collections
 import json
 import logging
@@ -949,9 +950,16 @@ def already_running():
 def main():
     os.makedirs(C.DATADIR, exist_ok=True)
     setup_logging()
-    pid = already_running()
-    if pid:
-        log.info("Daemon already running (pid %d)", pid)
+    # Only one daemon at a time. A plugin update can start it twice within a
+    # second (the install script and FPP's startup callback); the lock makes
+    # the second copy exit even if the first has not written its pid yet.
+    lock = open(C.PID_FILE + ".lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        pid = already_running()
+        log.info("Daemon already running%s; this copy is exiting",
+                 " (pid %d)" % pid if pid else "")
         return 0
     with open(C.PID_FILE, "w") as f:
         f.write(str(os.getpid()))

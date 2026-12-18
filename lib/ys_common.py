@@ -11,7 +11,7 @@ Everything else lives in <mediadir>/plugindata/fpp-plugin-YardSecurity/:
   broker-wanted present while the built-in broker is meant to be on
   state.json    the arm/disarm override set by FPP commands or the web UI
   daemon.sock   control socket the web UI and FPP commands talk to
-  daemon.pid    pid of the running daemon
+  daemon.pid    pid of the running daemon (daemon.pid.lock keeps a second copy from starting)
 """
 
 import copy
