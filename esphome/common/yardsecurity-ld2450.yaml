@@ -104,17 +104,21 @@ ld2450:
     - lambda: "id(last_frame_ms) = millis();"
 
 sensor:
+  # "filters: []" removes ESPHome's default once-a-second limit on each
+  # position value, so the 250 ms reports carry the radar's latest x and y
+  # (with the default, positions lagged up to a second and x and y updated
+  # at different moments).
   - platform: ld2450
     ld2450_id: radar
     target_1:
-      x: { id: t1_x, internal: true }
-      y: { id: t1_y, internal: true }
+      x: { id: t1_x, internal: true, filters: [] }
+      y: { id: t1_y, internal: true, filters: [] }
     target_2:
-      x: { id: t2_x, internal: true }
-      y: { id: t2_y, internal: true }
+      x: { id: t2_x, internal: true, filters: [] }
+      y: { id: t2_y, internal: true, filters: [] }
     target_3:
-      x: { id: t3_x, internal: true }
-      y: { id: t3_y, internal: true }
+      x: { id: t3_x, internal: true, filters: [] }
+      y: { id: t3_y, internal: true, filters: [] }
 
 switch:
   - platform: ld2450
