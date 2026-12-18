@@ -101,6 +101,8 @@ def main():
         sys.exit("The MQTT broker at %s:%d refused the login: %s" % (a.host, a.port, problem))
     for d in a.devices:
         client.publish("%s/%s/status" % (a.prefix, d), "online", retain=True)
+        # Like the real firmware: say which version this is (the plugin page shows it).
+        client.publish("%s/%s/info" % (a.prefix, d), json.dumps({"fw": "simulated", "esphome": "-"}), retain=True)
     print("Connected. Simulating %s on %s:%d (Ctrl+C to stop)" % (", ".join(a.devices), a.host, a.port))
     start = time.monotonic()
     try:

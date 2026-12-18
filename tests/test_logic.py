@@ -234,5 +234,16 @@ class ConfigLocationTests(unittest.TestCase):
         self.assertEqual(self.C.load_config()["areas"], [])
 
 
+class FirmwareVersionTests(unittest.TestCase):
+    def test_latest_from_shipped_file(self):
+        v = C.firmware_latest()
+        self.assertRegex(v, r"^\d{4}\.\d{1,2}\.\d{1,2}(\.\d+)?$")
+
+    def test_compare(self):
+        self.assertLess(C.version_key("2026.12.18"), C.version_key("2026.12.18.2"))
+        self.assertLess(C.version_key("2026.9.30"), C.version_key("2026.12.1"))
+        self.assertEqual(C.version_key("simulated"), ())
+
+
 if __name__ == "__main__":
     unittest.main()

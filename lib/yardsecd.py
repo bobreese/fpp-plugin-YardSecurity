@@ -405,7 +405,7 @@ class MqttLink:
             self.connected = True
             self.connects += 1
             self.error = ""
-            client.subscribe([(prefix + "/+/targets", 0), (prefix + "/+/status", 0)])
+            client.subscribe([(prefix + "/+/targets", 0), (prefix + "/+/status", 0), (prefix + "/+/info", 0)])
             log.info("MQTT connected; listening on %s/+/targets", prefix)
         else:
             self.connected = False
@@ -428,6 +428,13 @@ class MqttLink:
         payload = msg.payload[:4096].decode("utf-8", "replace")
         if kind == "status":
             self.d.sensor_status(device, payload.strip() == "online")
+        elif kind == "info":
+            try:
+                data = json.loads(payload)
+            except ValueError:
+                return
+            if isinstance(data, dict):
+                self.d.sensor_info(device, data)
         elif kind == "targets":
             try:
                 data = json.loads(payload)
@@ -530,6 +537,7 @@ class Daemon:
         # Short timed recordings of every reading (Record button on the page).
         self.recorder = R.Recorder(C.RECORDINGS_DIR, log)
         self.recorder.adopt(C.OLD_RECORDINGS_DIR)
+        self.fw_latest = C.firmware_latest()
         self.apply_log_level()
         self.show = ShowLink(self)
         self.mqtt = MqttLink(self)
@@ -600,6 +608,15 @@ class Daemon:
             if s["online"] != online:
                 log.info("Sensor %s is %s", device, "online" if online else "offline")
             s["online"] = online
+
+    def sensor_info(self, device, data):
+        fw = str(data.get("fw") or "")[:32]
+        with self.lock:
+            s = self._sensor(device)
+            if s.get("fw") != fw:
+                log.info("Sensor %s firmware %s (ESPHome %s)", device, fw or "unknown",
+                         str(data.get("esphome") or "?")[:32])
+            s["fw"] = fw
 
     def sensor_targets(self, device, targets, radar_ok):
         with self.lock:
@@ -917,6 +934,7 @@ class Daemon:
                 sensors[name] = {
                     "online": s["online"],
                     "radarOk": s["radarOk"],
+                    "fw": s.get("fw", ""),
                     "simulated": bool(s.get("simulated")),
                     "ageSec": age,
                     "targets": [{"xFt": round(x / C.MM_PER_FT, 2), "yFt": round(y / C.MM_PER_FT, 2),
@@ -947,6 +965,7 @@ class Daemon:
                 "mqtt": {"connected": self.mqtt.connected, "error": self.mqtt.error,
                          "host": (self.mqtt.settings or [""])[0], "pahoMissing": mqtt is None},
                 "sensors": sensors,
+                "fwLatest": self.fw_latest,
                 "recording": self.recorder.status(now),
                 "areas": areas,
                 "events": list(self.events),

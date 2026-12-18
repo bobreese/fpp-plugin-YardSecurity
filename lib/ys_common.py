@@ -42,6 +42,31 @@ LOG_FILE = os.path.join(LOGDIR, "plugin-%s.log" % REPO_NAME)
 
 MM_PER_FT = 304.8
 
+# The sensor firmware this copy of the plugin ships (esphome/common/...).
+FIRMWARE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "esphome", "common", "yardsecurity-ld2450.yaml")
+
+
+def firmware_latest(path=None):
+    """The yardsecurity_fw version in the shipped ESPHome file, or ""."""
+    try:
+        with open(path or FIRMWARE_FILE, encoding="utf-8") as f:
+            for line in f:
+                s = line.strip()
+                if s.startswith("yardsecurity_fw:"):
+                    return s.split(":", 1)[1].split("#")[0].strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return ""
+
+
+def version_key(v):
+    """'2026.12.18.2' -> (2026, 12, 18, 2) for comparing; anything odd sorts lowest."""
+    try:
+        return tuple(int(p) for p in str(v).split("."))
+    except ValueError:
+        return ()
+
 DEFAULT_CONFIG = {
     "enabled": False,
     "logLevel": "info",

@@ -96,6 +96,18 @@ changed, put the old one back for the upload.
   Join it with a phone, enter the right Wi-Fi details on the page that opens, and fix `secrets.yaml` too. Or bring
   the sensor in and flash it by USB (pick the **COM** port).
 
+### Which sensors need updating
+
+Each sensor reports its Yard Security firmware version when it connects, and its card on the plugin page shows it:
+
+- **Firmware: 2026.12.18** - up to date with the files in this plugin's `esphome` folder.
+- **update available** - the plugin has newer sensor files than the sensor is running. Hover over the badge for the
+  versions. **Firmware: older** means the sensor is from before version reporting (December 18, 2026).
+
+To update, download the current `esphome` folder (at least `common/yardsecurity-ld2450.yaml`) and flash the sensor over
+Wi-Fi as above. The version is `yardsecurity_fw` near the top of `common/yardsecurity-ld2450.yaml`; if you change that
+file yourself, raise it so the page can tell.
+
 ## secrets.yaml
 
 ```yaml

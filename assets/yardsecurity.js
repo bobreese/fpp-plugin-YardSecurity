@@ -549,6 +549,32 @@
         }).catch(function () { /* keep the last list */ });
     }
 
+    // '2026.12.18.2' -> [2026, 12, 18, 2]; compare part by part.
+    function versionCmp(a, b) {
+        var pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+        for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+            var x = pa[i] || 0, y = pb[i] || 0;
+            if (x !== y) { return x < y ? -1 : 1; }
+        }
+        return 0;
+    }
+
+    // The sensor's firmware, with "update available" when the plugin ships newer.
+    function firmwareHtml(s, latest) {
+        if (s.simulated || s.ageSec === null || s.ageSec === undefined) { return ''; }
+        var help = 'Re-flash it with the files in this plugin&#39;s esphome folder (see the ESPHome page in the docs)';
+        var upd = function (title) {
+            return ' <span class="badge text-bg-warning" title="' + title + '">update available</span>';
+        };
+        if (!s.fw) {
+            return '<div class="small text-body-secondary">Firmware: older' +
+                (latest ? upd('This sensor does not report its version, so it is older than ' + esc(latest) + '. ' + help) : '') + '</div>';
+        }
+        var old = latest && versionCmp(s.fw, latest) < 0;
+        return '<div class="small text-body-secondary">Firmware: ' + esc(s.fw) +
+            (old ? upd('The plugin has firmware ' + esc(latest) + '. ' + help) : '') + '</div>';
+    }
+
     function renderSensors(st) {
         updateTrails(st);
         var names = Object.keys(st.sensors || {});
@@ -583,6 +609,7 @@
                 sensorSvg(n, s, areas, idx) +
                 '<div class="small">' + (targets.length ? targets.map(esc).join('<br>') : '<span class="text-body-secondary">Nobody seen</span>') + '</div>' +
                 (areas.length ? '<div class="small text-body-secondary">Areas: ' + areas.map(function (a) { return '<strong class="text-body">' + esc(a.name) + '</strong>'; }).join(', ') + '</div>' : '') +
+                firmwareHtml(s, st.fwLatest) +
                 (s.simulated ? '' : flipSwitchHtml(n, idx) + recordHtml(n, (st.recording || {})[n], s.online && s.ageSec !== null && s.ageSec !== undefined && s.ageSec <= 5)) +
                 '</div></div>';
         }).join('');
