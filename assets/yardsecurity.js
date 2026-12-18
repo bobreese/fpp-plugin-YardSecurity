@@ -4,7 +4,8 @@
 
     var API = 'api/plugin/fpp-plugin-YardSecurity/';
     var FAN_DEG = 60;      // LD2450 sees about +/-60 degrees
-    var VIEW_FT = 22;      // how far the drawing goes
+    var VIEW_FT = 22;      // how far the drawing goes (at least; further when an area reaches past it)
+    var MAX_VIEW_FT = 32;  // never further than this
 
     var DEFAULTS = {
         enabled: false,
@@ -411,29 +412,43 @@
         return p + ' Z';
     }
 
+    // How far a sensor's drawing reaches: its furthest area plus a margin,
+    // at least VIEW_FT, at most MAX_VIEW_FT.
+    function viewFt(areas) {
+        var far = 0;
+        areas.forEach(function (a) { far = Math.max(far, Number(a.maxFt) || 0); });
+        return Math.min(MAX_VIEW_FT, Math.max(VIEW_FT, Math.ceil(far + 3)));
+    }
+
     function sensorSvg(name, s, areas, idx) {
+        // The drawing is always VIEW_FT units across, so text and line sizes
+        // stay the same; a longer reach is scaled down into it by k.
+        var reach = viewFt(areas), k = VIEW_FT / reach;
         var w = VIEW_FT * Math.sin(FAN_DEG * Math.PI / 180) + 1;
+        var rings = [];
+        for (var rr = 5; rr < reach; rr += 5) { rings.push(rr); }
         var parts = [];
         parts.push('<svg class="ys-radar" viewBox="' + (-w) + ' ' + (-VIEW_FT - 1) + ' ' + (2 * w) + ' ' + (VIEW_FT + 2) + '" role="img" aria-label="Radar view of ' + esc(name) + '">');
         parts.push('<path class="ys-fan" d="' + sectorPath(0, VIEW_FT) + '"/>');
-        [5, 10, 15, 20].forEach(function (r) {
-            parts.push('<path class="ys-ring" d="M' + polar(r, -FAN_DEG).join(',') + ' A' + r + ',' + r + ' 0 0 1 ' + polar(r, FAN_DEG).join(',') + '"/>');
-            var lp = polar(r, 0);
+        rings.forEach(function (r) {
+            var rk = r * k;
+            parts.push('<path class="ys-ring" d="M' + polar(rk, -FAN_DEG).join(',') + ' A' + rk + ',' + rk + ' 0 0 1 ' + polar(rk, FAN_DEG).join(',') + '"/>');
+            var lp = polar(rk, 0);
             parts.push('<text class="ys-ring-label" x="0.3" y="' + (lp[1] + 0.9) + '">' + r + ' ft</text>');
         });
         areas.forEach(function (a, i) {
             var cid = 'ys-clip-' + idx + '-' + i;
-            var l = a.leftFt > 0 ? a.leftFt : w, r = a.rightFt > 0 ? a.rightFt : w;
+            var l = a.leftFt > 0 ? a.leftFt * k : w, r = a.rightFt > 0 ? a.rightFt * k : w;
             parts.push('<clipPath id="' + cid + '"><rect x="' + (-l) + '" y="' + (-VIEW_FT - 1) + '" width="' + (l + r) + '" height="' + (VIEW_FT + 2) + '"/></clipPath>');
-            parts.push('<path class="ys-zone ys-zone-' + (i % 4) + '" clip-path="url(#' + cid + ')" d="' + sectorPath(Math.min(a.minFt, a.maxFt), Math.min(a.maxFt, VIEW_FT)) + '"><title>' + esc(a.name) + '</title></path>');
+            parts.push('<path class="ys-zone ys-zone-' + (i % 4) + '" clip-path="url(#' + cid + ')" d="' + sectorPath(Math.min(a.minFt, a.maxFt) * k, Math.min(a.maxFt, reach) * k) + '"><title>' + esc(a.name) + '</title></path>');
         });
         // Short, larger distance labels for the Small size (CSS shows them only
         // there), drawn over the areas so they stay readable.
-        [5, 10, 15, 20].forEach(function (r) {
-            parts.push('<text class="ys-ring-num" x="0" y="' + (-r + 1.8) + '" text-anchor="middle">' + r + '</text>');
+        rings.forEach(function (r) {
+            parts.push('<text class="ys-ring-num" x="0" y="' + (-r * k + 1.8) + '" text-anchor="middle">' + r + '</text>');
         });
         (s.targets || []).forEach(function (t) {
-            parts.push('<circle class="ys-target" cx="' + t.xFt + '" cy="' + (-t.yFt) + '" r="0.7"/>');
+            parts.push('<circle class="ys-target" cx="' + (t.xFt * k) + '" cy="' + (-t.yFt * k) + '" r="0.7"/>');
         });
         parts.push('<circle class="ys-sensor-dot" cx="0" cy="0" r="0.6"/>');
         parts.push('</svg>');

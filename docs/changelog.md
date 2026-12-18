@@ -7,6 +7,7 @@ running list.
 
 ## 2026-12-17
 
+- Page: the live view now reaches past 22 ft when an area does (the furthest area plus 3 ft, up to 32 ft), with a ring every 5 ft, so the whole area and anyone just outside it stay on screen.
 - Trial logging: an ENTER line the moment an area triggers, so you can follow a test walk live
 - Page: hover over any button (or tap it on a phone) for a short description of what it does
 
