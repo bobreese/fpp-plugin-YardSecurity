@@ -19,9 +19,9 @@
     <!-- Status -->
     <div class="card mb-3">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">
-            <h2 class="h5 mb-0 me-auto">Yard Security</h2>
-            <button type="button" class="btn btn-sm btn-outline-primary" id="ys-tour-start" title="Replay the first-time setup tour">Walkthrough</button>
+            <h2 class="h5 mb-0">Yard Security</h2>
             <span id="ys-armed-badge" class="badge text-bg-secondary fs-6">...</span>
+            <button type="button" class="btn btn-sm btn-outline-primary ms-auto" id="ys-tour-start" title="Replay the first-time setup tour">Walkthrough</button>
         </div>
         <div class="card-body">
             <p id="ys-arm-reason" class="mb-2 text-body-secondary">Loading...</p>

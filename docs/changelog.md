@@ -7,6 +7,7 @@ running list.
 
 ## 2026-12-18
 
+- Page: the ARMED / Disarmed badge now sits next to the Yard Security title.
 - Daemon: a lock makes sure only one copy runs, even if a plugin update starts it twice at the same instant.
 
 ## 2026-12-17
