@@ -184,6 +184,8 @@ class FlipTests(unittest.TestCase):
         d.sensors = {}
         import trial
         d.health = trial.Health()
+        import recorder
+        d.recorder = recorder.Recorder("/nonexistent-not-recording")
         d.cfg = C.normalize_config({"sensors": {"yard-sensor-1": {"flipX": True}}})
         d.sensor_targets("yard-sensor-1", [(-900.0, 3000.0)], True)
         d.sensor_targets("yard-sensor-2", [(-900.0, 3000.0)], True)

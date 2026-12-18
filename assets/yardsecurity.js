@@ -447,8 +447,13 @@
         rings.forEach(function (r) {
             parts.push('<text class="ys-ring-num" x="0" y="' + (-r * k + 1.8) + '" text-anchor="middle">' + r + '</text>');
         });
+        var trail = trails[name] ? trails[name].points : [];
+        trail.forEach(function (p, i) {
+            var o = (0.15 + 0.6 * (i + 1) / trail.length).toFixed(2);
+            parts.push('<circle class="ys-trail" cx="' + (p[0] * k) + '" cy="' + (-p[1] * k) + '" r="0.35" opacity="' + o + '"/>');
+        });
         (s.targets || []).forEach(function (t) {
-            parts.push('<circle class="ys-target" cx="' + (t.xFt * k) + '" cy="' + (-t.yFt * k) + '" r="0.7"/>');
+            parts.push('<circle class="ys-target" cx=""' + (t.xFt * k) + '" cy="' + (-t.yFt * k) + '" r="0.7"/>');
         });
         parts.push('<circle class="ys-sensor-dot" cx="0" cy="0" r="0.6"/>');
         parts.push('</svg>');
@@ -496,7 +501,53 @@
             '<label class="form-check-label" for="' + id + '">Swap left/right</label></div>';
     }
 
+    // Record button: positions are kept in a CSV file on the FPP, and the page
+    // draws a trail of where the dots have been while it runs.
+    var trails = {};          // sensor -> {file, points: [[xFt, yFt], ...]}
+    var TRAIL_MAX = 600;
+    var lastRecording = '';
+
+    function recordHtml(name, rec) {
+        if (rec) {
+            var left = rec.secondsLeft || 0;
+            return '<div class="small mt-1 d-flex flex-wrap align-items-center gap-2">' +
+                '<span class="badge text-bg-danger">REC</span>' +
+                '<span>' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2) + ' left, ' + (rec.rows || 0) + ' readings</span>' +
+                '<button type="button" class="btn btn-sm btn-outline-danger py-0" data-recstop="' + esc(name) + '" title="Stop recording now and keep what was recorded">Stop</button></div>';
+        }
+        return '<div class="small mt-1 d-flex flex-wrap align-items-center gap-2"><span>Record:</span>' +
+            '<div class="btn-group btn-group-sm">' + [2, 5, 10].map(function (m) {
+                return '<button type="button" class="btn btn-outline-secondary py-0" data-rec="' + esc(name) + '" data-min="' + m + '" title="Save every position this sensor reports for ' + m + ' minutes, and draw a trail">' + m + ' min</button>';
+            }).join('') + '</div></div>';
+    }
+
+    function updateTrails(st) {
+        var rec = st.recording || {};
+        Object.keys(rec).forEach(function (n) {
+            if (!trails[n] || trails[n].file !== rec[n].file) { trails[n] = { file: rec[n].file, points: [] }; }
+            var s = (st.sensors || {})[n];
+            ((s && s.targets) || []).forEach(function (t) { trails[n].points.push([t.xFt, t.yFt]); });
+            if (trails[n].points.length > TRAIL_MAX) { trails[n].points.splice(0, trails[n].points.length - TRAIL_MAX); }
+        });
+        var key = Object.keys(rec).sort().join(',');
+        if (key !== lastRecording) { lastRecording = key; loadRecordings(); }
+    }
+
+    function loadRecordings() {
+        api('recordings').then(function (r) {
+            var files = (r && r.files) || [];
+            $('ys-recordings').innerHTML = files.length ?
+                '<div class="fw-semibold mb-1">Recordings <span class="fw-normal text-body-secondary">(newest 10 kept)</span></div><ul class="list-unstyled mb-0">' +
+                files.map(function (f) {
+                    var when = new Date(f.mtime * 1000).toLocaleString();
+                    return '<li><a href="' + API + 'recordings/' + encodeURIComponent(f.name.replace(/\.csv$/, '')) + '" download="' + esc(f.name) + '">' + esc(f.name) + '</a> ' +
+                        '<span class="text-body-secondary">' + Math.max(1, Math.round(f.size / 1024)) + ' KB, ' + esc(when) + '</span></li>';
+                }).join('') + '</ul>' : '';
+        }).catch(function () { /* keep the last list */ });
+    }
+
     function renderSensors(st) {
+        updateTrails(st);
         var names = Object.keys(st.sensors || {});
         var areaSensors = {};
         (cfg ? cfg.areas : []).forEach(function (a) { if (a.sensor) { areaSensors[a.sensor] = true; } });
@@ -529,7 +580,7 @@
                 sensorSvg(n, s, areas, idx) +
                 '<div class="small">' + (targets.length ? targets.map(esc).join('<br>') : '<span class="text-body-secondary">Nobody seen</span>') + '</div>' +
                 (areas.length ? '<div class="small text-body-secondary">Areas: ' + areas.map(function (a) { return '<strong class="text-body">' + esc(a.name) + '</strong>'; }).join(', ') + '</div>' : '') +
-                (s.simulated ? '' : flipSwitchHtml(n, idx)) +
+                (s.simulated ? '' : flipSwitchHtml(n, idx) + recordHtml(n, (st.recording || {})[n])) +
                 '</div></div>';
         }).join('');
     }
@@ -725,6 +776,25 @@
             });
         });
         showSensorSize();
+
+        $('ys-sensors').addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-rec],[data-recstop]');
+            if (!btn) { return; }
+            var stop = btn.hasAttribute('data-recstop');
+            var name = btn.getAttribute(stop ? 'data-recstop' : 'data-rec');
+            btn.disabled = true;
+            var req = stop ? api('recstop', 'POST', { sensor: name }) :
+                api('record', 'POST', { sensor: name, minutes: Number(btn.getAttribute('data-min')) });
+            req.then(function (r) {
+                if (r && r.ok) {
+                    toast(stop ? 'Recording saved: ' + (r.file || '') : 'Recording ' + name + ' - walk the area now');
+                } else {
+                    toast((r && r.error) || 'Could not start the recording', false);
+                }
+                poll();
+            }).catch(function () { toast('Could not reach the Yard Security daemon', false); });
+        });
+        loadRecordings();
 
         $('ys-sensors').addEventListener('change', function (e) {
             var name = e.target.getAttribute('data-flip');

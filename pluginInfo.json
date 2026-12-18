@@ -10,7 +10,7 @@
 	"allowUpdates": 1,
 	"releaseNotesStyle": "gitHistory",
 	"privacy": {
-		"summary": "Watches your yard with radar sensors you install and lights areas on your show player when someone walks in. Readings are only logged if you turn on trial logging. Nothing leaves your network.",
+		"summary": "Watches your yard with radar sensors and lights areas on your show player when someone walks in. Readings are saved only with trial logging on or while recording. Nothing leaves your network.",
 		"sends": [
 			{
 				"to": "http://the show player you set",
@@ -26,6 +26,13 @@
 				"keptDays": null,
 				"canDelete": false,
 				"where": "plugin log"
+			},
+			{
+				"what": "When you press Record (2-10 minutes): every position a sensor reports, as a CSV file",
+				"about": "passers-by",
+				"keptDays": null,
+				"canDelete": false,
+				"where": "plugin data folder (newest 10 recordings kept)"
 			}
 		],
 		"sensors": [

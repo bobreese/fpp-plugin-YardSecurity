@@ -68,6 +68,36 @@ Logged when a target stays within about 1.5 ft of one spot for 5 minutes, then e
 once when it is gone. People rarely stand still that long, so it is usually a swaying bush, an inflatable, a flag,
 or a reflection off metal.
 
+## Recording a test walk
+
+Each sensor card on the page has **Record: 2 min / 5 min / 10 min**. While it runs:
+
+- every position the sensor reports (4 times a second, up to 3 people) is saved to a CSV file;
+- the live view draws a red trail of where the dots have been, so you can see your path as you walk;
+- the card shows **REC**, the time left and how many readings so far, with a **Stop** button.
+
+It stops by itself when the time is up. The files are listed under the sensor views as **Recordings**; click one to
+download it and open it in Excel. Only the newest 10 are kept.
+
+```
+time,sensor,target,x_ft,y_ft,distance_ft
+06:41:12.25,yard-sensor-3,1,5.80,16.40,17.40
+06:41:12.50,yard-sensor-3,1,5.60,16.00,16.95
+```
+
+`x_ft` is left (-) or right (+) of the sensor's centre line, as on the page (after **Swap left/right**), and `y_ft`
+is the distance straight out. Rows appear only while someone is in view.
+
+Good uses:
+
+- walk to things you have measured (a tree, a bush) and check where they plot;
+- walk the edge of an area to check the side limits;
+- record during a windy spell to see whether a false target moves (an animal) or jitters in one place (branches or a
+  reflection);
+- record while the camera runs, then match the two by time.
+
+Recording works whether trial logging is on or off, and whether Yard Security is armed or not.
+
 ## Reading the results
 
 | What you see | Likely cause | What to change |
@@ -92,3 +122,7 @@ the VISIT lines to what happened. Make one change at a time and give it a night.
 ENTER, VISIT and GHOST lines record when people were in your yard and where they stood, including passers-by on the
 sidewalk. They stay in the plugin log until FPP's log rotation removes them, or until the plugin is uninstalled.
 Only turn trial logging on while you are calibrating. See [Log Files](log-files.md).
+
+Recordings are the same kind of information in more detail: every position the sensor reported for up to 10 minutes,
+including anyone walking past. They are kept in `plugindata/fpp-plugin-YardSecurity/recordings/` (the newest 10),
+and uninstalling the plugin deletes them (a Reinstall keeps them).

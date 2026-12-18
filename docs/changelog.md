@@ -7,6 +7,7 @@ running list.
 
 ## 2026-12-18
 
+- Page: **Record** on each sensor card saves 2-10 minutes of every position the sensor reports to a CSV file (newest 10 kept, listed for download under the sensor views) and draws a trail on the live view while it runs. The privacy disclosure lists it.
 - Page: the ARMED / Disarmed badge now sits next to the Yard Security title.
 - Daemon: a lock makes sure only one copy runs, even if a plugin update starts it twice at the same instant.
 

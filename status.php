@@ -90,6 +90,7 @@
                 Dots are people the radar sees. Shaded shapes are the areas that use that sensor.
             </p>
             <div id="ys-sensors" class="row g-3"><div class="col-12 text-body-secondary">No sensors have reported yet.</div></div>
+            <div id="ys-recordings" class="small mt-3"></div>
         </div>
     </div>
 

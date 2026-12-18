@@ -21,6 +21,8 @@
   for tuning distances while someone walks the yard. **Small / Medium / Large** sets the size (Small fits up to 6
   per row with 5 ft rings labelled; Large shows one big view); the choice is remembered in that browser.
 - **Swap left/right** per sensor, for a radar mounted the other way round.
+- **Record.** 2, 5 or 10 minutes of every position a sensor reports, saved as a CSV file to download, with a trail
+  on the live view while it runs. See [Calibrating](calibrating.md#recording-a-test-walk).
 - **Built-in MQTT broker.** FPP's preinstalled Mosquitto, password protected, turned on from the page, from
   `tools/broker-on.sh`, or at every fppd start with an `FPPD_STARTED` preset. **New** makes a password and
   **Show** reveals the saved one for `secrets.yaml`. See [The MQTT Broker](mqtt-broker.md).

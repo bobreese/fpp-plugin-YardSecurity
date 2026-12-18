@@ -43,3 +43,6 @@
 
 /* Areas: each area's box stands out from the next. Bootstrap's .border uses !important. */
 .ys-app .ys-area.border { border: 2px solid var(--bs-secondary-color) !important; background: var(--bs-tertiary-bg); }
+
+/* Record button: where the dots have been during a recording. */
+.ys-trail { fill: #dc3545; }

@@ -30,6 +30,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ys_common as C  # noqa: E402
 import trial as T  # noqa: E402
+import recorder as R  # noqa: E402
 
 try:
     import paho.mqtt.client as mqtt
@@ -526,6 +527,8 @@ class Daemon:
         self.health = T.Health()
         self.ghosts = {}          # sensor -> GhostTracker
         self.connects_reported = 0
+        # Short timed recordings of every reading (Record button on the page).
+        self.recorder = R.Recorder(C.RECORDINGS_DIR, log)
         self.apply_log_level()
         self.show = ShowLink(self)
         self.mqtt = MqttLink(self)
@@ -607,6 +610,7 @@ class Daemon:
             s = self._sensor(device)
             s["online"] = True
             s["targets"] = targets
+            self.recorder.targets(device, targets)
             s["ts"] = time.monotonic()
             self.health.message(device, s["ts"])
             if s["radarOk"] != radar_ok:
@@ -637,6 +641,7 @@ class Daemon:
             cfg = self.cfg
             if self.sim and now >= self.sim["until"]:
                 self.stop_sim("time is up")
+            self.recorder.tick(now)
             if self.sim:
                 t = now - self.sim["started"]
                 for name, sp in self.sim["sensors"].items():
@@ -816,6 +821,7 @@ class Daemon:
         # Turn off anything this daemon turned on.
         with self.lock:
             self.stop_sim("service stopping")
+            self.recorder.stop_all("stopped (service stopping)")
             for area in self.cfg["areas"]:
                 tr = self.trackers.get(area["id"])
                 if tr and tr.fired:
@@ -877,6 +883,24 @@ class Daemon:
             except (TypeError, ValueError):
                 minutes = 5
             return self.start_sim(max(1, min(60, minutes)), bool(req.get("sendCommands", True)))
+        if cmd == "record":
+            sensor = str(req.get("sensor") or "").strip()
+            if not sensor:
+                return {"ok": False, "error": "No sensor named"}
+            try:
+                minutes = int(req.get("minutes", 5))
+            except (TypeError, ValueError):
+                minutes = 5
+            with self.lock:
+                try:
+                    name = self.recorder.start(sensor, minutes, time.monotonic())
+                except OSError as e:
+                    return {"ok": False, "error": "Could not start the recording: %s" % e}
+            return {"ok": True, "file": name}
+        if cmd == "recstop":
+            with self.lock:
+                name = self.recorder.stop(str(req.get("sensor") or ""), "stopped from the page")
+            return {"ok": True, "file": name}
         if cmd == "simstop":
             with self.lock:
                 self.stop_sim("stopped from the page")
@@ -922,6 +946,7 @@ class Daemon:
                 "mqtt": {"connected": self.mqtt.connected, "error": self.mqtt.error,
                          "host": (self.mqtt.settings or [""])[0], "pahoMissing": mqtt is None},
                 "sensors": sensors,
+                "recording": self.recorder.status(now),
                 "areas": areas,
                 "events": list(self.events),
             }

@@ -35,7 +35,9 @@ EOF
 
 python3 "$HERE/lib/yardsecd.py" &
 python3 "$HERE/tools/simulate.py" --no-password --port $PORT --rate 5 yard-sensor-1 yard-sensor-2 > /dev/null &
-sleep 30
+sleep 3
+python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import ysctl; print(ysctl.request({"cmd": "record", "sensor": "yard-sensor-1", "minutes": 1}))' "$HERE/lib"
+sleep 27
 
 python3 "$HERE/lib/ysctl.py" status > "$WORK/status.json"
 python3 "$HERE/lib/ysctl.py" test Driveway enter
@@ -58,5 +60,8 @@ grep -q '"Overlay Model State" \["Gate", "Disabled"\]' "$WORK/commands.log" || {
 grep -q '"armed": true' "$WORK/status.json" || { echo "FAIL: not armed"; fail=1; }
 grep -q '"sensor": "yard-sensor-1"' "$WORK/status.json" || { echo "FAIL: events do not name the sensor"; fail=1; }
 grep -q 'Driveway (yard-sensor-1): someone entered' "$LOGDIR/plugin-fpp-plugin-YardSecurity.log" || { echo "FAIL: debug log does not name the sensor"; fail=1; }
+REC="$(ls "$MEDIADIR"/plugindata/fpp-plugin-YardSecurity/recordings/yard-sensor-1-*.csv 2>/dev/null | head -1)"
+if [ -z "$REC" ] || [ "$(grep -c ',yard-sensor-1,' "$REC")" -lt 20 ]; then echo "FAIL: recording missing or too short"; fail=1; else echo "--- recording: $(wc -l < "$REC") lines"; head -3 "$REC"; fi
+python3 -c "import json,sys; sys.exit(0 if \"yard-sensor-1\" in json.load(open(sys.argv[1])).get(\"recording\", {}) else 1)" "$WORK/status.json" || { echo "FAIL: status does not show the recording"; fail=1; }
 [ $fail = 0 ] && echo "E2E PASS"
 exit $fail

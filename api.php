@@ -117,6 +117,10 @@ function getEndpointsfpppluginYardSecurity()
         array('method' => 'POST', 'endpoint' => 'simulate', 'callback' => 'yardSecApiSimulate'),
         array('method' => 'POST', 'endpoint' => 'simstop', 'callback' => 'yardSecApiSimStop'),
         array('method' => 'POST', 'endpoint' => 'mqttpassword', 'callback' => 'yardSecApiMqttPassword'),
+        array('method' => 'POST', 'endpoint' => 'record', 'callback' => 'yardSecApiRecord'),
+        array('method' => 'POST', 'endpoint' => 'recstop', 'callback' => 'yardSecApiRecStop'),
+        array('method' => 'GET', 'endpoint' => 'recordings', 'callback' => 'yardSecApiRecordings'),
+        array('method' => 'GET', 'endpoint' => 'recordings/:name', 'callback' => 'yardSecApiRecordingFile'),
     );
     return $eps;
 }
@@ -363,5 +367,69 @@ function yardSecApiBrokerAction()
     $r = yardSecBroker($action);
     yardSecDaemon(array('cmd' => 'reload'));
     return json($r);
+}
+
+// POST /api/plugin/fpp-plugin-YardSecurity/record
+// Body: {"sensor": "yard-sensor-3", "minutes": 5}
+// Record every position that sensor reports for 1-10 minutes, to a CSV file.
+function yardSecApiRecord()
+{
+    $b = yardSecBody();
+    $sensor = isset($b['sensor']) ? (string) $b['sensor'] : '';
+    if (!preg_match('/^[A-Za-z0-9_.\-]{1,64}$/', $sensor)) {
+        return json(array('ok' => false, 'error' => 'Unknown sensor name'));
+    }
+    $minutes = isset($b['minutes']) ? intval($b['minutes']) : 5;
+    return json(yardSecDaemon(array('cmd' => 'record', 'sensor' => $sensor, 'minutes' => $minutes)));
+}
+
+// POST /api/plugin/fpp-plugin-YardSecurity/recstop   Body: {"sensor": "..."}
+function yardSecApiRecStop()
+{
+    $b = yardSecBody();
+    return json(yardSecDaemon(array('cmd' => 'recstop', 'sensor' => isset($b['sensor']) ? (string) $b['sensor'] : '')));
+}
+
+function yardSecRecordingsDir()
+{
+    return yardSecDataDir() . '/recordings';
+}
+
+// GET /api/plugin/fpp-plugin-YardSecurity/recordings
+// The saved recordings, newest first.
+function yardSecApiRecordings()
+{
+    $out = array();
+    foreach ((array) @scandir(yardSecRecordingsDir()) as $n) {
+        if (!preg_match('/^[A-Za-z0-9_.\-]+\.csv$/', $n)) {
+            continue;
+        }
+        $f = yardSecRecordingsDir() . '/' . $n;
+        $out[] = array('name' => $n, 'size' => @filesize($f), 'mtime' => @filemtime($f));
+    }
+    usort($out, function ($a, $b) { return $b['mtime'] - $a['mtime']; });
+    return json(array('ok' => true, 'files' => $out));
+}
+
+// GET /api/plugin/fpp-plugin-YardSecurity/recordings/<name>   (".csv" optional)
+// Download one recording.
+function yardSecApiRecordingFile()
+{
+    $n = basename((string) params('name'));
+    if (substr($n, -4) !== '.csv') {
+        $n .= '.csv';
+    }
+    $f = yardSecRecordingsDir() . '/' . $n;
+    if (!preg_match('/^[A-Za-z0-9_.\-]+\.csv$/', $n) || !is_file($f)) {
+        http_response_code(404);
+        return json(array('ok' => false, 'error' => 'No such recording'));
+    }
+    header('Content-Type: text/csv');
+    header('Content-Disposition: attachment; filename="' . $n . '"');
+    if (ob_get_level()) {
+        ob_clean();
+    }
+    readfile($f);
+    exit();
 }
 ?>
