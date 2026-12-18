@@ -100,7 +100,7 @@ changed, put the old one back for the upload.
 
 Each sensor reports its Yard Security firmware version when it connects, and its card on the plugin page shows it:
 
-- **Firmware: 2026.12.18** - up to date with the files in this plugin's `esphome` folder.
+- **Firmware: 2026.12.18.2** - up to date with the files in this plugin's `esphome` folder.
 - **update available** - the plugin has newer sensor files than the sensor is running. Hover over the badge for the
   versions. **Firmware: older** means the sensor is from before version reporting (December 18, 2026).
 

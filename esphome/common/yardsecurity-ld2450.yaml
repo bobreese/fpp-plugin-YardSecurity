@@ -11,14 +11,14 @@
 # x = mm left(-)/right(+), y = mm out from the sensor, null = no person in that slot,
 # c = 1 while the radar is answering. Plus <prefix>/<device_name>/status online/offline,
 # and on each connect <prefix>/<device_name>/info (retained), for example
-#   {"fw":"2026.12.18","esphome":"2026.10.2","mac":"AC:27:6E:80:93:5C"}
+#   {"fw":"2026.12.18.2","esphome":"2026.10.2","mac":"AC:27:6E:80:93:5C"}
 # The plugin page compares "fw" with this file's yardsecurity_fw to show
 # "update available".
 
 substitutions:
   # Yard Security firmware version: change it whenever this folder changes in a
   # way the sensors need (year.month.day, with .2, .3 for a second change that day).
-  yardsecurity_fw: "2026.12.18"
+  yardsecurity_fw: "2026.12.18.2"
 
 esphome:
   name: ${device_name}
@@ -84,19 +84,10 @@ mqtt:
   password: !secret mqtt_password
   discovery: false
   topic_prefix: ${topic_prefix}/${device_name}
+  # on_connect runs a moment before the client accepts messages, so it only
+  # sets a flag; the 1 s interval below sends the info once it can.
   on_connect:
-    - logger.log:
-        tag: yardsecurity
-        level: INFO
-        format: "%s (%s) connected to the MQTT broker, firmware ${yardsecurity_fw}"
-        args: ['"${friendly_name}"', '"${device_name}"']
-    # Tell the plugin which firmware this is (shown on the page's sensor card).
-    - mqtt.publish:
-        topic: ${topic_prefix}/${device_name}/info
-        retain: true
-        payload: !lambda |-
-          return std::string("{\"fw\":\"${yardsecurity_fw}\",\"esphome\":\"") + ESPHOME_VERSION +
-                 "\",\"mac\":\"" + get_mac_address_pretty() + "\"}";
+    - lambda: "id(info_pending) = true;"
 
 uart:
   id: radar_uart
@@ -110,6 +101,9 @@ globals:
   - id: last_frame_ms
     type: uint32_t
     initial_value: "0"
+  - id: info_pending
+    type: bool
+    initial_value: "false"
 
 ld2450:
   id: radar
@@ -144,6 +138,28 @@ switch:
       name: "Radar Bluetooth"
 
 interval:
+  # After each MQTT connect: tell the plugin which firmware this is (shown on
+  # the page's sensor card), and say so in the log.
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            and:
+              - mqtt.connected:
+              - lambda: "return id(info_pending);"
+          then:
+            - lambda: "id(info_pending) = false;"
+            - mqtt.publish:
+                topic: ${topic_prefix}/${device_name}/info
+                retain: true
+                payload: !lambda |-
+                  return std::string("{\"fw\":\"${yardsecurity_fw}\",\"esphome\":\"") + ESPHOME_VERSION +
+                         "\",\"mac\":\"" + get_mac_address_pretty() + "\"}";
+            - logger.log:
+                tag: yardsecurity
+                level: INFO
+                format: "%s (%s) connected to the MQTT broker, firmware ${yardsecurity_fw}"
+                args: ['"${friendly_name}"', '"${device_name}"']
   # Once a minute: which sensor this is and how its radar is doing, so a log
   # opened at any time names the board.
   - interval: 60s

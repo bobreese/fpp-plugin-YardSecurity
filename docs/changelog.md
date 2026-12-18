@@ -7,6 +7,7 @@ running list.
 
 ## 2026-12-18
 
+- ESPHome 2026.12.18.2: the firmware version is now actually sent. 2026.12.18 tried to send it the instant the broker connected, which ESPHome drops; it now waits until the connection is ready.
 - Sensors report their firmware version (`yardsecurity_fw`, now 2026.12.18) when they connect; each sensor card shows it, with **update available** when the plugin ships newer sensor files. Re-flash each sensor once to start reporting.
 - Record: files now go in FPP's upload folder (`YardSecurity-<sensor>-<time>.csv`, also in File Manager → Uploads); older ones are moved there. The buttons are greyed out on a sensor that isn't reporting, and a recording with nobody seen is not kept.
 - ESPHome: positions now update with every radar reading instead of once a second (ESPHome's default limit removed). Download the new `esphome/common/yardsecurity-ld2450.yaml` and re-flash each sensor over Wi-Fi.
